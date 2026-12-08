@@ -12,6 +12,11 @@ const recipes = defineCollection({
       description: z.string(),
       date: z.coerce.date(),
       category: z.enum(['cooking', 'baking']),
+      // Free-form recipe type for filtering, e.g. "muffins", "cookies", "cake", "soup".
+      type: z.string(),
+      // Free-form flavor tags for filtering, e.g. ["chocolate"], ["pumpkin", "cinnamon"].
+      flavor: z.array(z.string()).default([]),
+      season: z.array(z.enum(['winter', 'spring', 'summer', 'fall'])).default([]),
       difficulty: z.enum(['easy', 'medium', 'hard']),
       prepMinutes: z.number().int().nonnegative(),
       cookMinutes: z.number().int().nonnegative(),

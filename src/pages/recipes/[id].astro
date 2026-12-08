@@ -16,7 +16,7 @@ const { Content } = await render(recipe);
 
 <Base title={d.title} description={d.description}>
   <article class="narrow">
-    <p class="muted crumbs"><a href="/recipes/">Recipes</a> · {d.category}</p>
+    <p class="muted crumbs"><a href="/recipes/">Recipes</a> · {d.category} · {d.type}</p>
     <h1>{d.title}</h1>
     <p class="lead muted">{d.description}</p>
 
@@ -31,9 +31,9 @@ const { Content } = await render(recipe);
     </dl>
 
     {
-      (d.diet.length > 0 || d.tags.length > 0) && (
+      (d.flavor.length > 0 || d.season.length > 0 || d.diet.length > 0 || d.tags.length > 0) && (
         <p class="tags">
-          {[...d.diet, ...d.tags].map((t) => <span class="chip">{t}</span>)}
+          {[...new Set([...d.flavor, ...d.season, ...d.diet, ...d.tags])].map((t) => <span class="chip">{t}</span>)}
         </p>
       )
     }

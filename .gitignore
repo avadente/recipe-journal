@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # Vercel build output
 .vercel/
+
+# Original recipe-card photo scans (already imported into src/content/recipes/*/photo.jpeg)
+Recipe_Images/

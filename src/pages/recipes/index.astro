@@ -9,11 +9,14 @@ const recipes = await getRecipes();
 // Data the browser uses for search, filters and the ingredient finder.
 const searchData = recipes.map((r) => ({
   id: r.id,
-  text: [r.data.title, r.data.description, r.data.cuisine, ...r.data.tags, ...r.data.ingredients.map((i) => i.item)]
+  text: [r.data.title, r.data.description, r.data.cuisine, r.data.type, ...r.data.flavor, ...r.data.tags, ...r.data.ingredients.map((i) => i.item)]
     .filter(Boolean)
     .join(' ')
     .toLowerCase(),
   category: r.data.category,
+  type: r.data.type,
+  flavor: r.data.flavor,
+  season: r.data.season,
   difficulty: r.data.difficulty,
   diet: r.data.diet,
   minutes: totalMinutes(r),
@@ -21,6 +24,9 @@ const searchData = recipes.map((r) => ({
 }));
 
 const allDiets = [...new Set(recipes.flatMap((r) => r.data.diet))].sort();
+const allTypes = [...new Set(recipes.map((r) => r.data.type))].sort();
+const allFlavors = [...new Set(recipes.flatMap((r) => r.data.flavor))].sort();
+const allSeasons = [...new Set(recipes.flatMap((r) => r.data.season))].sort();
 const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map((i) => i.item.toLowerCase())))].sort();
 ---
 
@@ -51,6 +57,18 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
         <select id="diet" aria-label="Diet">
           <option value="">Any diet</option>
           {allDiets.map((d) => <option value={d}>{d}</option>)}
+        </select>
+        <select id="type" aria-label="Type">
+          <option value="">Any type</option>
+          {allTypes.map((t) => <option value={t}>{t}</option>)}
+        </select>
+        <select id="flavor" aria-label="Flavor">
+          <option value="">Any flavor</option>
+          {allFlavors.map((f) => <option value={f}>{f}</option>)}
+        </select>
+        <select id="season" aria-label="Season">
+          <option value="">Any season</option>
+          {allSeasons.map((s) => <option value={s}>{s}</option>)}
         </select>
       </div>
     </div>
@@ -92,8 +110,8 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
 
 <script>
   type Item = {
-    id: string; text: string; category: string; difficulty: string;
-    diet: string[]; minutes: number; ingredients: string[];
+    id: string; text: string; category: string; type: string; difficulty: string;
+    flavor: string[]; season: string[]; diet: string[]; minutes: number; ingredients: string[];
   };
   const data: Item[] = JSON.parse(document.getElementById('recipe-data')!.textContent!);
   const titles = new Map<string, string>();
@@ -108,6 +126,9 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
   const difficulty = $<HTMLSelectElement>('difficulty');
   const time = $<HTMLSelectElement>('time');
   const diet = $<HTMLSelectElement>('diet');
+  const type = $<HTMLSelectElement>('type');
+  const flavor = $<HTMLSelectElement>('flavor');
+  const season = $<HTMLSelectElement>('season');
 
   function applyFilters() {
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
@@ -118,7 +139,10 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
         (!category.value || item.category === category.value) &&
         (!difficulty.value || item.difficulty === difficulty.value) &&
         (!time.value || item.minutes <= Number(time.value)) &&
-        (!diet.value || item.diet.includes(diet.value));
+        (!diet.value || item.diet.includes(diet.value)) &&
+        (!type.value || item.type === type.value) &&
+        (!flavor.value || item.flavor.includes(flavor.value)) &&
+        (!season.value || item.season.includes(season.value));
       const el = document.querySelector<HTMLElement>(`#results [data-id="${item.id}"]`)!;
       el.hidden = !ok;
       if (ok) shown++;
@@ -126,7 +150,7 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
     $('count').textContent = `${shown} recipe${shown === 1 ? '' : 's'}`;
     $('empty').hidden = shown > 0;
   }
-  [q, category, difficulty, time, diet].forEach((el) => el.addEventListener('input', applyFilters));
+  [q, category, difficulty, time, diet, type, flavor, season].forEach((el) => el.addEventListener('input', applyFilters));
   applyFilters();
 
   // ---- What can I make? ----
