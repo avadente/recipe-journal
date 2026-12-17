@@ -23,7 +23,7 @@ ingredients:
   - { item: all-purpose flour, amount: "4 1/2 cups" }
   - { item: salt, amount: "1/2 tsp" }
   - { item: instant yeast, amount: "2 1/4 tsp" }
-  - { item: vanilla custard, amount: "about 1 cup, prepared (see Vanilla Custard recipe)" }
+  - { item: "vanilla custard, prepared", amount: "about 1 cup", link: "/recipes/vanilla-custard/" }
   - { item: chocolate chips, amount: "to taste" }
   - { item: egg, amount: "1, beaten, for egg wash" }
 ---

@@ -22,7 +22,7 @@ ingredients:
   - { item: chicken broth, amount: "4 cups" }
   - { item: heavy cream, amount: "1/3 cup" }
   - { item: olive oil, amount: "for sautéing" }
-  - { item: flour, amount: "a sprinkle, to thicken" }
+  - { item: flour, amount: "a sprinkle, to thicken," }
   - { item: salt and pepper, amount: "to taste" }
   - { item: basil, amount: "to taste" }
   - { item: oregano, amount: "to taste" }

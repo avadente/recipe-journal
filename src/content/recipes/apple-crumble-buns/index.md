@@ -15,27 +15,27 @@ tags: [brunch, pastry, fall baking]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of an apple crumble swirl bun"
 ingredients:
-  - { item: milk, amount: "1 cup, warmed" }
-  - { item: active dry yeast, amount: "2 tsp" }
-  - { item: egg yolks, amount: "4" }
-  - { item: sour cream, amount: "2 tbsp" }
-  - { item: white sugar, amount: "1/3 cup, for the dough" }
-  - { item: all-purpose flour, amount: "4 cups" }
-  - { item: unsalted butter, amount: "3/4 stick, melted, for the dough" }
-  - { item: cream cheese, amount: "1 block (8 oz), for the filling" }
-  - { item: white sugar, amount: "1/3 cup, for the cream cheese filling" }
-  - { item: vanilla extract, amount: "1 tsp, for the cream cheese filling" }
-  - { item: egg, amount: "1, for the cream cheese filling" }
-  - { item: apples, amount: "2 red, diced and unpeeled" }
-  - { item: cornstarch, amount: "2 tsp" }
-  - { item: nutmeg, amount: "1 tsp" }
-  - { item: brown sugar, amount: "2 tbsp, for the apple filling" }
-  - { item: white sugar, amount: "2 tbsp, for the apple filling" }
-  - { item: cinnamon, amount: "1 tsp" }
-  - { item: unsalted butter, amount: "3/4 stick, melted, for the crumble" }
-  - { item: all-purpose flour, amount: "1 cup, for the crumble" }
-  - { item: white sugar, amount: "1 cup, for the crumble" }
-  - { item: egg, amount: "1, beaten, for egg wash" }
+  - { item: milk, amount: "1 cup, warmed", group: "Dough" }
+  - { item: active dry yeast, amount: "2 tsp", group: "Dough" }
+  - { item: egg yolks, amount: "4", group: "Dough" }
+  - { item: sour cream, amount: "2 tbsp", group: "Dough" }
+  - { item: white sugar, amount: "1/3 cup", group: "Dough" }
+  - { item: all-purpose flour, amount: "4 cups", group: "Dough" }
+  - { item: unsalted butter, amount: "3/4 stick, melted", group: "Dough" }
+  - { item: cream cheese, amount: "1 block (8 oz)", group: "Cream Cheese Filling" }
+  - { item: white sugar, amount: "1/3 cup", group: "Cream Cheese Filling" }
+  - { item: vanilla extract, amount: "1 tsp", group: "Cream Cheese Filling" }
+  - { item: egg, amount: "1", group: "Cream Cheese Filling" }
+  - { item: apples, amount: "2 red diced and unpeeled", group: "Apple Topping" }
+  - { item: cornstarch, amount: "2 tsp", group: "Apple Topping" }
+  - { item: nutmeg, amount: "1 tsp", group: "Apple Topping" }
+  - { item: brown sugar, amount: "2 tbsp", group: "Apple Topping" }
+  - { item: white sugar, amount: "2 tbsp", group: "Apple Topping" }
+  - { item: cinnamon, amount: "1 tsp", group: "Apple Topping" }
+  - { item: unsalted butter, amount: "3/4 stick, melted", group: "Crumble" }
+  - { item: all-purpose flour, amount: "1 cup", group: "Crumble" }
+  - { item: white sugar, amount: "1 cup", group: "Crumble" }
+  - { item: "egg for egg wash", amount: "1 beaten" }
 ---
 
 Originally scribbled down as "apple crumble danishes" before the name settled on buns — a yeasted dough with a cream cheese and spiced apple filling under a buttery crumble.

@@ -22,7 +22,7 @@ ingredients:
   - { item: baking powder, amount: "1 tbsp" }
   - { item: baking soda, amount: "1/2 tsp" }
   - { item: white sugar, amount: "1/2 cup" }
-  - { item: eggs, amount: "2, beaten" }
+  - { item: eggs, amount: "2 beaten" }
   - { item: vanilla greek yogurt, amount: "1 cup" }
   - { item: coconut oil, amount: "2/3 cup" }
   - { item: coconut milk, amount: "1/4 cup" }

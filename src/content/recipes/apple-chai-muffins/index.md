@@ -15,20 +15,20 @@ tags: [breakfast, snack]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of an apple chai muffin with glaze"
 ingredients:
-  - { item: chai spice blend, amount: "1 tsp (recipe below), plus more to taste" }
-  - { item: cinnamon, amount: "1 tsp, for chai spice blend" }
-  - { item: ginger, amount: "1 tsp, for chai spice blend" }
-  - { item: cardamom, amount: "3/4 tsp, for chai spice blend" }
-  - { item: allspice, amount: "3/4 tsp, for chai spice blend" }
-  - { item: egg, amount: "1" }
-  - { item: milk, amount: "1 1/2 cups" }
-  - { item: coconut oil, amount: "1/8 cup, melted" }
-  - { item: all-purpose flour, amount: "~2 1/2 cups, until batter comes together" }
-  - { item: white sugar, amount: "1/2 cup" }
-  - { item: baking powder, amount: "1 tsp" }
-  - { item: salt, amount: "1/2 tsp" }
-  - { item: vanilla extract, amount: "1 tsp" }
-  - { item: apples, amount: "4 small, grated" }
+  - { item: cinnamon, amount: "1 tsp", group: "Chai Spice Blend" }
+  - { item: ginger, amount: "1 tsp", group: "Chai Spice Blend" }
+  - { item: cardamom, amount: "3/4 tsp", group: "Chai Spice Blend" }
+  - { item: allspice, amount: "3/4 tsp", group: "Chai Spice Blend" }
+  - { item: "*Add more to taste", group: "Chai Spice Blend" }
+  - { item: egg, amount: "1", group: "Batter" }
+  - { item: milk, amount: "1 1/2 cups", group: "Batter" }
+  - { item: coconut oil, amount: "1/8 cup, melted", group: "Batter" }
+  - { item: all-purpose flour, amount: "~2 1/2 cups (until batter comes together)", group: "Batter" }
+  - { item: white sugar, amount: "1/2 cup", group: "Batter" }
+  - { item: baking powder, amount: "1 tsp", group: "Batter" }
+  - { item: salt, amount: "1/2 tsp", group: "Batter" }
+  - { item: vanilla extract, amount: "1 tsp", group: "Batter" }
+  - { item: apples, amount: "4 small, grated", group: "Batter" }
   - { item: cream cheese icing, amount: "for topping", optional: true }
 ---
 

@@ -15,21 +15,21 @@ tags: [dessert, pastry]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of a mixed berry galette"
 ingredients:
-  - { item: all-purpose flour, amount: "1 1/2 cups, for the crust" }
-  - { item: sugar, amount: "1 tbsp, for the crust" }
-  - { item: salt, amount: "1/2 tsp, for the crust" }
-  - { item: butter, amount: "1/4 cup, cubed" }
-  - { item: coconut oil, amount: "1/4 cup" }
-  - { item: buttermilk, amount: "1/4 cup" }
-  - { item: cream cheese, amount: "4 oz, for the filling" }
-  - { item: ricotta cheese, amount: "1/2 cup" }
-  - { item: sugar, amount: "2 tbsp, for the cheese filling" }
-  - { item: lemon juice, amount: "1 tsp" }
-  - { item: vanilla extract, amount: "1/2 tsp" }
-  - { item: berry jam, amount: "or fresh berries", optional: true }
-  - { item: fresh berries, amount: "2 cups" }
-  - { item: sugar, amount: "2 tbsp, for the berry filling" }
-  - { item: cornstarch, amount: "1 tsp" }
+  - { item: all-purpose flour, amount: "1 1/2 cups", group: "Crust" }
+  - { item: sugar, amount: "1 tbsp", group: "Crust" }
+  - { item: salt, amount: "1/2 tsp", group: "Crust" }
+  - { item: butter, amount: "1/4 cup cubed", group: "Crust" }
+  - { item: coconut oil, amount: "1/4 cup", group: "Crust" }
+  - { item: buttermilk, amount: "1/4 cup", group: "Crust" }
+  - { item: cream cheese, amount: "4 oz", group: "Cheese Filling" }
+  - { item: ricotta cheese, amount: "1/2 cup", group: "Cheese Filling" }
+  - { item: sugar, amount: "2 tbsp", group: "Cheese Filling" }
+  - { item: lemon juice, amount: "1 tsp", group: "Cheese Filling" }
+  - { item: vanilla extract, amount: "1/2 tsp", group: "Cheese Filling" }
+  - { item: berry jam, optional: true, group: "Option 1: Berry Jam", link: "/recipes/mixed-berry-jam/" }
+  - { item: fresh berries, amount: "2 cups", group: "Option 2: Fresh Berries" }
+  - { item: white sugar, amount: "2 tbsp", group: "Option 2: Fresh Berries" }
+  - { item: cornstarch, amount: "1 tsp", group: "Option 2: Fresh Berries" }
   - { item: heavy whipping cream, amount: "for brushing the crust" }
 ---
 

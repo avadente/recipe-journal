@@ -24,7 +24,7 @@ ingredients:
   - { item: coconut oil, amount: "3/4 cup (or any oil)" }
   - { item: brown sugar, amount: "1 1/2 cups" }
   - { item: white sugar, amount: "1/2 cup" }
-  - { item: maple syrup, amount: "1/4 cup, give or take" }
+  - { item: maple syrup, amount: "1/4 cup (give or take)" }
   - { item: vanilla extract, amount: "1 tsp" }
   - { item: carrots, amount: "3 cups, lightly packed and grated" }
   - { item: eggs, amount: "4" }

@@ -13,7 +13,7 @@ servings: 1 loaf
 diet: [vegetarian, vegan, dairy-free, nut-free]
 tags: [bread, pantry]
 ingredients:
-  - { item: water, amount: "1 1/3 cups, lukewarm" }
+  - { item: water, amount: "1 1/3 cups lukewarm" }
   - { item: instant yeast, amount: "2 tsp" }
   - { item: all-purpose flour, amount: "2 1/3 cups, plus more as needed" }
   - { item: salt, amount: "1 1/2 tsp" }
