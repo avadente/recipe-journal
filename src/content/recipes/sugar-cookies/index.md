@@ -13,11 +13,13 @@ servings: about 24 cookies
 cuisine: American
 diet: [vegetarian]
 tags: [dessert, cookies, holiday]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of sugar cookies"
 ingredients:
   - { item: all-purpose flour, amount: "2 3/4 cups" }
   - { item: baking soda, amount: "1 tsp" }
   - { item: baking powder, amount: "1/2 tsp" }
-  - { item: butter, amount: "1 cup, melted" }
+  - { item: butter, amount: "1 cup melted" }
   - { item: white sugar, amount: "1 1/2 cups" }
   - { item: egg, amount: "1" }
   - { item: vanilla extract, amount: "1 tsp" }

@@ -13,16 +13,18 @@ servings: about 24 cookies
 cuisine: American
 diet: [vegetarian]
 tags: [dessert, cookies, fall]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of snickerdoodle cookies"
 ingredients:
-  - { item: butter, amount: "1/2 cup" }
-  - { item: white sugar, amount: "3/4 cup" }
-  - { item: egg, amount: "1" }
-  - { item: vanilla extract, amount: "1 tsp" }
-  - { item: salt, amount: "1/4 tsp" }
-  - { item: all-purpose flour, amount: "1 1/3 cups" }
-  - { item: sugar, amount: "3 tbsp, for rolling" }
-  - { item: cinnamon, amount: "2 1/2 tbsp, for rolling" }
-  - { item: nutmeg, amount: "1/2 tbsp, for rolling" }
+  - { item: butter, amount: "1/2 cup", group: "Dough" }
+  - { item: white sugar, amount: "3/4 cup", group: "Dough" }
+  - { item: egg, amount: "1", group: "Dough" }
+  - { item: vanilla extract, amount: "1 tsp", group: "Dough" }
+  - { item: salt, amount: "1/4 tsp", group: "Dough" }
+  - { item: all-purpose flour, amount: "1 1/3 cups", group: "Dough" }
+  - { item: sugar, amount: "3 tbsp white sugar", group: "Rolling Sugar" }
+  - { item: cinnamon, amount: "2 1/2 tbsp", group: "Rolling Sugar" }
+  - { item: nutmeg, amount: "1/2 tbsp", group: "Rolling Sugar" }
 ---
 
 ## Method

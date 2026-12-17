@@ -12,6 +12,8 @@ cookMinutes: 20
 servings: 12 muffins
 diet: [vegetarian]
 tags: [breakfast, snack]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of an apple chai muffin with glaze"
 ingredients:
   - { item: chai spice blend, amount: "1 tsp (recipe below), plus more to taste" }
   - { item: cinnamon, amount: "1 tsp, for chai spice blend" }

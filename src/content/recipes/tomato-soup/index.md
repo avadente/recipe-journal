@@ -13,6 +13,8 @@ servings: "4"
 cuisine: American
 diet: [vegetarian, gluten-free, nut-free]
 tags: [dinner, soup, comfort food]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a bowl of tomato soup with basil and tomatoes"
 ingredients:
   - { item: red onion, amount: "1" }
   - { item: garlic, amount: "1 bulb" }

@@ -14,7 +14,7 @@ cuisine: Italian
 diet: [vegetarian, nut-free]
 tags: [dinner, homemade, pasta]
 ingredients:
-  - { item: eggs, amount: "3, warmed to room temperature" }
+  - { item: eggs, amount: "3 warmed-to-room temperature" }
   - { item: olive oil, amount: "a drizzle" }
   - { item: all-purpose flour, amount: "2 1/2 cups" }
 ---

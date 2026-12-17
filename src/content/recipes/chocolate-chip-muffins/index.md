@@ -13,6 +13,8 @@ servings: 12 muffins
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack, muffins]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a chocolate chip muffin"
 ingredients:
   - { item: all-purpose flour, amount: "3 cups" }
   - { item: baking powder, amount: "3 tsp" }

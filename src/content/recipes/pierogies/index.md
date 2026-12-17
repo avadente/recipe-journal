@@ -13,18 +13,20 @@ servings: about 24 pierogies
 cuisine: Polish
 diet: [vegetarian]
 tags: [dinner, comfort food]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a plate of pierogies with sour cream dip"
 ingredients:
-  - { item: all-purpose flour, amount: "2 cups" }
-  - { item: salt, amount: "1 tsp" }
-  - { item: unsalted butter, amount: "3 tbsp, melted" }
-  - { item: water, amount: "1/2 cup" }
-  - { item: egg, amount: "1, whisked" }
-  - { item: potatoes, amount: "1 lb" }
-  - { item: salt, amount: "1 tbsp, for the filling" }
-  - { item: unsalted butter, amount: "2 tbsp, melted, for the filling" }
-  - { item: cheddar cheese, amount: "1 cup, shredded" }
-  - { item: shallots, amount: "4, diced" }
-  - { item: red onion, amount: "1, diced" }
+  - { item: all-purpose flour, amount: "2 cups", group: "Dough" }
+  - { item: salt, amount: "1 tsp", group: "Dough" }
+  - { item: unsalted butter, amount: "3 tbsp melted", group: "Dough" }
+  - { item: water, amount: "1/2 cup", group: "Dough" }
+  - { item: egg, amount: "1 whisked", group: "Dough" }
+  - { item: potatoes, amount: "1 lb", group: "Dough" }
+  - { item: salt, amount: "1 tbsp", group: "Filling" }
+  - { item: unsalted butter, amount: "2 tbsp melted", group: "Filling" }
+  - { item: cheddar cheese, amount: "1 cup shredded", group: "Filling" }
+  - { item: shallots, amount: "4 diced", group: "Filling" }
+  - { item: red onion, amount: "1 diced", group: "Filling" }
   - { item: butter, amount: "for pan-frying" }
 ---
 

@@ -13,6 +13,8 @@ servings: 8 buns
 cuisine: French-inspired
 diet: [vegetarian]
 tags: [breakfast, brunch, pastry]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a chocolate chip brioche swirl bun"
 ingredients:
   - { item: milk, amount: "1 cup" }
   - { item: heavy cream, amount: "3 tbsp + 1 tsp" }

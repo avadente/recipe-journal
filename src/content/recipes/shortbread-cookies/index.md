@@ -13,13 +13,15 @@ servings: about 18 cookies
 cuisine: Scottish
 diet: [vegetarian]
 tags: [dessert, cookies, holiday]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of jam-filled shortbread cookies"
 ingredients:
   - { item: butter, amount: "1/2 cup" }
   - { item: sugar, amount: "1/2 cup" }
   - { item: egg yolk, amount: "1" }
   - { item: vanilla extract, amount: "1 tsp" }
   - { item: all-purpose flour, amount: "1 cup" }
-  - { item: berry jam, amount: "for filling" }
+  - { item: berry jam, amount: "for filling,", link: "/recipes/mixed-berry-jam/" }
 ---
 
 ## Method

@@ -13,24 +13,26 @@ servings: 9-inch cake (9 servings)
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, brunch, dessert]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a slice of crumb cake"
 ingredients:
-  - { item: unsalted butter, amount: "10 tbsp, melted" }
-  - { item: brown sugar, amount: "2/3 cup" }
-  - { item: all-purpose flour, amount: "1 1/2 cups" }
-  - { item: cinnamon, amount: "1 tbsp" }
-  - { item: nutmeg, amount: "a dash" }
-  - { item: salt, amount: "1/2 tsp" }
-  - { item: unsalted butter, amount: "1/4 cup, melted" }
-  - { item: coconut oil, amount: "2 tbsp, melted" }
-  - { item: sugar, amount: "1/2 cup" }
-  - { item: vanilla extract, amount: "1 tsp" }
-  - { item: egg, amount: "1" }
-  - { item: all-purpose flour, amount: "1 2/3 cups" }
-  - { item: baking powder, amount: "1/2 tsp" }
-  - { item: baking soda, amount: "1/4 tsp" }
-  - { item: salt, amount: "1/2 tsp" }
-  - { item: greek yogurt, amount: "1/3 cup" }
-  - { item: milk, amount: "1/4 cup" }
+  - { item: unsalted butter, amount: "10 tbsp, melted", group: "Crumb Coating" }
+  - { item: brown sugar, amount: "2/3 cup", group: "Crumb Coating" }
+  - { item: all-purpose flour, amount: "1 1/2 cups", group: "Crumb Coating" }
+  - { item: cinnamon, amount: "1 tbsp", group: "Crumb Coating" }
+  - { item: nutmeg, amount: "a dash", group: "Crumb Coating" }
+  - { item: salt, amount: "1/2 tsp", group: "Crumb Coating" }
+  - { item: unsalted butter, amount: "1/4 cup melted", group: "Batter" }
+  - { item: coconut oil, amount: "2 tbsp melted", group: "Batter" }
+  - { item: sugar, amount: "1/2 cup", group: "Batter" }
+  - { item: vanilla extract, amount: "1 tsp", group: "Batter" }
+  - { item: egg, amount: "1", group: "Batter" }
+  - { item: all-purpose flour, amount: "1 2/3 cups", group: "Batter" }
+  - { item: baking powder, amount: "1/2 tsp", group: "Batter" }
+  - { item: baking soda, amount: "1/4 tsp", group: "Batter" }
+  - { item: salt, amount: "1/2 tsp", group: "Batter" }
+  - { item: greek yogurt, amount: "1/3 cup", group: "Batter" }
+  - { item: milk, amount: "1/4 cup", group: "Batter" }
   - { item: powdered sugar, amount: "for dusting" }
 ---
 

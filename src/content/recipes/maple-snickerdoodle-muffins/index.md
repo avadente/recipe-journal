@@ -13,24 +13,26 @@ servings: 12 muffins
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack, fall]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a maple snickerdoodle muffin with crumb topping"
 ingredients:
-  - { item: unsalted butter, amount: "8 tbsp (1 stick)" }
-  - { item: brown sugar, amount: "3/4 cup" }
-  - { item: white sugar, amount: "1/4 cup" }
-  - { item: maple syrup, amount: "1/2 cup" }
-  - { item: eggs, amount: "2" }
-  - { item: milk, amount: "1/2 cup" }
-  - { item: greek yogurt, amount: "1/4 cup" }
-  - { item: vanilla extract, amount: "1 1/2 tsp" }
-  - { item: all-purpose flour, amount: "2 cups" }
-  - { item: baking powder, amount: "2 tsp" }
-  - { item: cinnamon, amount: "1 1/2 tsp" }
-  - { item: nutmeg, amount: "1/2 tsp" }
-  - { item: baking soda, amount: "1/2 tsp" }
-  - { item: salt, amount: "1/2 tsp" }
-  - { item: unsalted butter, amount: "1 1/2 tbsp, for topping" }
-  - { item: white sugar, amount: "1 tbsp, for topping" }
-  - { item: cinnamon, amount: "1 tsp, for topping" }
+  - { item: unsalted butter, amount: "8 tbsp (1 stick)", group: "Batter" }
+  - { item: brown sugar, amount: "3/4 cup", group: "Batter" }
+  - { item: white sugar, amount: "1/4 cup", group: "Batter" }
+  - { item: maple syrup, amount: "1/2 cup", group: "Batter" }
+  - { item: eggs, amount: "2", group: "Batter" }
+  - { item: milk, amount: "1/2 cup", group: "Batter" }
+  - { item: greek yogurt, amount: "1/4 cup", group: "Batter" }
+  - { item: vanilla extract, amount: "1 1/2 tsp", group: "Batter" }
+  - { item: all-purpose flour, amount: "2 cups", group: "Batter" }
+  - { item: baking powder, amount: "2 tsp", group: "Batter" }
+  - { item: cinnamon, amount: "1 1/2 tsp", group: "Batter" }
+  - { item: nutmeg, amount: "1/2 tsp", group: "Batter" }
+  - { item: baking soda, amount: "1/2 tsp", group: "Batter" }
+  - { item: salt, amount: "1/2 tsp", group: "Batter" }
+  - { item: unsalted butter, amount: "1 1/2 tbsp", group: "Topping" }
+  - { item: white sugar, amount: "1 tbsp", group: "Topping" }
+  - { item: cinnamon, amount: "1 tsp", group: "Topping" }
 ---
 
 ## Method

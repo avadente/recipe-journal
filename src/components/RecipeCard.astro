@@ -13,10 +13,12 @@ const d = recipe.data;
 <a class="recipe-card card" href={`/recipes/${recipe.id}/`}>
   {
     d.photo ? (
-      <Image src={d.photo} alt={d.photoAlt ?? d.title} width={600} height={400} class="photo" />
+      <div class:list={['photo', 'placeholder', d.category]}>
+        <Image src={d.photo} alt={d.photoAlt ?? d.title} width={400} height={400} class="type-icon" />
+      </div>
     ) : (
       <div class:list={['photo', 'placeholder', d.category]} aria-hidden="true">
-        {d.category === 'baking' ? '🥐' : '🍳'}
+        <img src={`/icons/${d.type}.jpg`} alt="" class="type-icon" loading="lazy" />
       </div>
     )
   }
@@ -31,8 +33,9 @@ const d = recipe.data;
 <style>
   .recipe-card { display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; transition: transform 0.15s; }
   .recipe-card:hover { transform: translateY(-3px); }
-  .photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-  .placeholder { display: grid; place-items: center; font-size: 3rem; background: var(--accent); }
+  .photo { width: 100%; aspect-ratio: 3 / 2; }
+  .placeholder { display: grid; place-items: center; background: var(--surface); }
+  .type-icon { width: 60%; aspect-ratio: 1; object-fit: contain; border-radius: 10px; }
   .body { padding: 1rem 1.1rem 1.2rem; }
   h3 { margin: 0.5rem 0 0.25rem; font-size: 1.25rem; }
   p { margin: 0.25rem 0; font-size: 0.95rem; }

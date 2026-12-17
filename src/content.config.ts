@@ -30,6 +30,10 @@ const recipes = defineCollection({
           item: z.string(),
           amount: z.string().optional(),
           optional: z.boolean().default(false),
+          // Optional sub-heading to split ingredients into sections on the recipe page, e.g. "Dough" vs "Rolling Sugar".
+          group: z.string().optional(),
+          // Optional link, e.g. pointing an ingredient at another recipe on the site.
+          link: z.string().optional(),
         }),
       ),
       photo: image().optional(),

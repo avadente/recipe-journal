@@ -13,12 +13,14 @@ servings: 12 muffins
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack, chocolate]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a double chocolate muffin"
 ingredients:
   - { item: eggs, amount: "2" }
   - { item: greek yogurt, amount: "3/4 cup" }
   - { item: milk, amount: "1/2 cup" }
   - { item: vanilla extract, amount: "a spoonful" }
-  - { item: coconut oil, amount: "1/2 cup, melted" }
+  - { item: coconut oil, amount: "1/2 cup melted" }
   - { item: all-purpose flour, amount: "1 3/4 cups" }
   - { item: cacao powder, amount: "2/3 cup" }
   - { item: white sugar, amount: "1 cup" }

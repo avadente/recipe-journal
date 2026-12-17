@@ -13,6 +13,8 @@ servings: about 2 cups
 cuisine: American
 diet: [vegetarian, vegan, gluten-free, dairy-free, nut-free]
 tags: [preserves, breakfast, summer]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a jar of peach jam with a fresh peach"
 ingredients:
   - { item: peaches, amount: "5 medium, peeled" }
   - { item: granulated sugar, amount: "2 cups" }

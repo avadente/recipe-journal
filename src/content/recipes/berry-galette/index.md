@@ -12,6 +12,8 @@ cookMinutes: 40
 servings: 8 slices
 diet: [vegetarian]
 tags: [dessert, pastry]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a mixed berry galette"
 ingredients:
   - { item: all-purpose flour, amount: "1 1/2 cups, for the crust" }
   - { item: sugar, amount: "1 tbsp, for the crust" }

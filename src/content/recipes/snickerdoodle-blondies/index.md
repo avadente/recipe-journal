@@ -14,20 +14,20 @@ cuisine: American
 diet: [vegetarian]
 tags: [dessert, bars, fall]
 ingredients:
-  - { item: butter, amount: "1/2 cup, melted" }
-  - { item: coconut oil, amount: "1/2 cup, melted, slightly less than a full 1/2 cup" }
-  - { item: maple syrup, amount: "1 tbsp" }
-  - { item: brown sugar, amount: "1 cup" }
-  - { item: white sugar, amount: "1/2 cup" }
-  - { item: eggs, amount: "2" }
-  - { item: vanilla extract, amount: "1 tbsp" }
-  - { item: all-purpose flour, amount: "2 1/4 cups" }
-  - { item: baking powder, amount: "1/2 tsp" }
-  - { item: salt, amount: "1/2 tsp" }
-  - { item: cinnamon, amount: "1 tbsp" }
-  - { item: nutmeg, amount: "1/2 tbsp" }
-  - { item: sugar, amount: "2 tbsp, for the cinnamon swirl" }
-  - { item: cinnamon, amount: "1 tsp, for the cinnamon swirl" }
+  - { item: butter, amount: "1/2 cup melted", group: "Batter" }
+  - { item: "coconut oil (slightly less than a full 1/2 cup)", amount: "1/2 cup, melted", group: "Batter" }
+  - { item: maple syrup, amount: "1 tbsp", group: "Batter" }
+  - { item: brown sugar, amount: "1 cup", group: "Batter" }
+  - { item: white sugar, amount: "1/2 cup", group: "Batter" }
+  - { item: eggs, amount: "2", group: "Batter" }
+  - { item: vanilla extract, amount: "1 tbsp", group: "Batter" }
+  - { item: all-purpose flour, amount: "2 1/4 cups", group: "Batter" }
+  - { item: baking powder, amount: "1/2 tsp", group: "Batter" }
+  - { item: salt, amount: "1/2 tsp", group: "Batter" }
+  - { item: cinnamon, amount: "1 tbsp", group: "Batter" }
+  - { item: nutmeg, amount: "1/2 tbsp", group: "Batter" }
+  - { item: sugar, amount: "2 tbsp", group: "Cinnamon Sugar Swirl" }
+  - { item: cinnamon, amount: "1 tsp", group: "Cinnamon Sugar Swirl" }
 ---
 
 ## Method

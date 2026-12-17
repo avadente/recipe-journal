@@ -13,22 +13,24 @@ servings: "4-6 as a snack"
 cuisine: American
 diet: [vegetarian]
 tags: [snack, dessert, party]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of cinnamon pretzel bites with cream cheese dip"
 ingredients:
-  - { item: all-purpose flour, amount: "1 cup, plus more until not sticky" }
-  - { item: salt, amount: "1/4 tsp" }
-  - { item: baking powder, amount: "1 tsp" }
-  - { item: milk, amount: "3/4 cup" }
-  - { item: water, amount: "warm, for the baking soda bath" }
-  - { item: baking soda, amount: "3 tsp" }
-  - { item: unsalted butter, amount: "melted, for brushing" }
-  - { item: white sugar, amount: "1/4 cup" }
-  - { item: cinnamon, amount: "2 tsp" }
-  - { item: cream cheese, amount: "2 oz, softened" }
-  - { item: unsalted butter, amount: "2 tbsp, melted" }
-  - { item: salt, amount: "a pinch" }
-  - { item: powdered sugar, amount: "1 cup" }
-  - { item: milk, amount: "1/4 cup" }
-  - { item: vanilla extract, amount: "1 tsp" }
+  - { item: all-purpose flour, amount: "1 cup, plus more until not sticky", group: "Dough" }
+  - { item: salt, amount: "1/4 tsp", group: "Dough" }
+  - { item: baking powder, amount: "1 tsp", group: "Dough" }
+  - { item: milk, amount: "3/4 cup", group: "Dough" }
+  - { item: water, amount: "warm, for the baking soda bath", group: "Dough" }
+  - { item: baking soda, amount: "3 tsp", group: "Dough" }
+  - { item: unsalted butter, amount: "melted, for brushing", group: "Dough" }
+  - { item: white sugar, amount: "1/4 cup", group: "Topping" }
+  - { item: cinnamon, amount: "2 tsp", group: "Topping" }
+  - { item: cream cheese, amount: "2 oz, softened", group: "Cream Cheese Dip" }
+  - { item: unsalted butter, amount: "2 tbsp, melted", group: "Cream Cheese Dip" }
+  - { item: salt, amount: "a pinch", group: "Cream Cheese Dip" }
+  - { item: powdered sugar, amount: "1 cup", group: "Cream Cheese Dip" }
+  - { item: milk, amount: "1/4 cup", group: "Cream Cheese Dip" }
+  - { item: vanilla extract, amount: "1 tsp", group: "Cream Cheese Dip" }
 ---
 
 ## Method

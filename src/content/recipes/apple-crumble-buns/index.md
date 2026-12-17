@@ -12,6 +12,8 @@ cookMinutes: 20
 servings: 12 buns
 diet: [vegetarian, nut-free]
 tags: [brunch, pastry, fall baking]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of an apple crumble swirl bun"
 ingredients:
   - { item: milk, amount: "1 cup, warmed" }
   - { item: active dry yeast, amount: "2 tsp" }

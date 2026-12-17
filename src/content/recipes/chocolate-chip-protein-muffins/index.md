@@ -13,6 +13,8 @@ servings: 12 muffins
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack, protein, post-workout]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a chocolate chip muffin"
 ingredients:
   - { item: all-purpose flour, amount: "1 1/4 cups" }
   - { item: vanilla protein powder, amount: "1/2 cup" }

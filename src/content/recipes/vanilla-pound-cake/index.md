@@ -13,12 +13,14 @@ servings: 1 loaf (10 slices)
 cuisine: American
 diet: [vegetarian]
 tags: [dessert, cake]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a sliced vanilla pound cake loaf"
 ingredients:
   - { item: all-purpose flour, amount: "2 3/4 cups" }
   - { item: baking powder, amount: "1 1/2 tsp" }
   - { item: baking soda, amount: "3/4 tsp" }
   - { item: salt, amount: "1/4 tsp" }
-  - { item: coconut oil, amount: "1 tbsp, melted" }
+  - { item: coconut oil, amount: "1 tbsp melted" }
   - { item: eggs, amount: "3" }
   - { item: vanilla extract, amount: "5 tsp" }
   - { item: white sugar, amount: "1/2 cup" }

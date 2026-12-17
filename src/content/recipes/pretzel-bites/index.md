@@ -13,18 +13,20 @@ servings: about 24 bites
 cuisine: German
 diet: [vegetarian]
 tags: [snack, party]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of soft pretzel bites with dip"
 ingredients:
   - { item: active dry yeast, amount: "1/2 packet" }
   - { item: warm water, amount: "3/4 cup" }
   - { item: sugar, amount: "1/2 tbsp" }
-  - { item: butter, amount: "1 tbsp, melted" }
+  - { item: butter, amount: "1 tbsp melted" }
   - { item: salt, amount: "1/2 tsp" }
   - { item: all-purpose flour, amount: "2 cups" }
   - { item: water, amount: "for boiling" }
-  - { item: baking soda, amount: "1/4 cup, for the boiling water" }
-  - { item: egg, amount: "1, for egg wash" }
-  - { item: sea salt, amount: "for topping" }
-  - { item: butter, amount: "melted, for topping" }
+  - { item: baking soda, amount: "1/4 cup (for the boiling water)" }
+  - { item: "egg for egg wash", amount: "1" }
+  - { item: "Sea Salt for topping" }
+  - { item: "Melted Butter for topping" }
 ---
 
 ## Method

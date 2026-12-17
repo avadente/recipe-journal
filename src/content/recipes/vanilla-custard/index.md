@@ -13,6 +13,8 @@ servings: "4"
 cuisine: French
 diet: [vegetarian, gluten-free, nut-free]
 tags: [dessert, filling]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a bowl of vanilla custard"
 ingredients:
   - { item: egg yolks, amount: "2" }
   - { item: vanilla extract, amount: "a splash" }

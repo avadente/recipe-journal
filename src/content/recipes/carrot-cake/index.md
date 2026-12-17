@@ -12,6 +12,8 @@ cookMinutes: 45
 servings: 1 cake (12 slices)
 diet: [vegetarian]
 tags: [dessert]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a slice of carrot cake with cream cheese frosting"
 ingredients:
   - { item: all-purpose flour, amount: "2 cups" }
   - { item: baking powder, amount: "2 tsp" }

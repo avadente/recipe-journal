@@ -13,6 +13,8 @@ servings: 1 loaf (10 slices)
 cuisine: American
 diet: [vegetarian, nut-free]
 tags: [breakfast, snack, quick bread]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a sliced loaf of chocolate chip banana bread"
 ingredients:
   - { item: unsalted butter, amount: "1/2 cup, melted" }
   - { item: white sugar, amount: "2/3 cup" }

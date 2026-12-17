@@ -17,7 +17,7 @@ ingredients:
   - { item: tomatoes, amount: "5-6 medium, peeled and boiled" }
   - { item: tomato paste, amount: "2 spoonfuls" }
   - { item: olive oil, amount: "a drizzle" }
-  - { item: white onion, amount: "1/4 cup, chopped" }
+  - { item: white onion, amount: "1/4 cup chopped" }
   - { item: garlic, amount: "minced, to taste" }
   - { item: garlic powder, amount: "to taste" }
   - { item: onion powder, amount: "to taste" }

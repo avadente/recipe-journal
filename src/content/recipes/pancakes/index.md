@@ -13,14 +13,16 @@ servings: "2-3"
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of pancakes with syrup and butter"
 ingredients:
   - { item: all-purpose flour, amount: "1 1/2 cups" }
   - { item: baking powder, amount: "3 1/2 tsp" }
   - { item: white sugar, amount: "1 tbsp" }
   - { item: salt, amount: "a little bit" }
-  - { item: milk, amount: "1 cup, preferred milk" }
+  - { item: milk, amount: "1 cup, preferred" }
   - { item: water, amount: "1/4 cup" }
-  - { item: butter, amount: "3 tbsp, melted" }
+  - { item: butter, amount: "3 tbsp melted" }
   - { item: egg, amount: "1 large" }
 ---
 

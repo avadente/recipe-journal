@@ -13,8 +13,10 @@ servings: about 12 shots
 cuisine: American
 diet: [vegetarian, gluten-free, nut-free]
 tags: [party, drinks, cocktail, 21+]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of colorful jello shots with lime"
 ingredients:
-  - { item: jello, amount: "6 oz, any flavor" }
+  - { item: "jello (any flavor)", amount: "6 oz" }
   - { item: boiling water, amount: "2 cups" }
   - { item: cold water, amount: "1 cup" }
   - { item: vodka, amount: "1 3/4 cups" }

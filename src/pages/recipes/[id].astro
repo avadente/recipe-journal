@@ -12,6 +12,13 @@ export async function getStaticPaths() {
 const { recipe } = Astro.props as { recipe: Recipe };
 const d = recipe.data;
 const { Content } = await render(recipe);
+
+const ingredientGroups = new Map<string, typeof d.ingredients>();
+for (const ing of d.ingredients) {
+  const key = ing.group ?? '';
+  if (!ingredientGroups.has(key)) ingredientGroups.set(key, []);
+  ingredientGroups.get(key)!.push(ing);
+}
 ---
 
 <Base title={d.title} description={d.description}>
@@ -20,7 +27,15 @@ const { Content } = await render(recipe);
     <h1>{d.title}</h1>
     <p class="lead muted">{d.description}</p>
 
-    {d.photo && <Image src={d.photo} alt={d.photoAlt ?? d.title} width={1200} class="hero-photo" />}
+    {
+      d.photo ? (
+        <Image src={d.photo} alt={d.photoAlt ?? d.title} width={1200} class="hero-photo" />
+      ) : (
+        <div class="hero-placeholder">
+          <img src={`/icons/${d.type}.jpg`} alt="" class="hero-icon" />
+        </div>
+      )
+    }
 
     <dl class="facts card">
       <div><dt>Prep</dt><dd>{formatMinutes(d.prepMinutes)}</dd></div>
@@ -39,22 +54,27 @@ const { Content } = await render(recipe);
     }
 
     <h2>Ingredients</h2>
-    <ul class="ingredients">
-      {
-        d.ingredients.map((i) => (
-          <li>
-            <label>
-              <input type="checkbox" />
-              <span>
-                {i.amount && <strong>{i.amount} </strong>}
-                {i.item}
-                {i.optional && <em class="muted"> (optional)</em>}
-              </span>
-            </label>
-          </li>
-        ))
-      }
-    </ul>
+    {
+      [...ingredientGroups].map(([group, items]) => (
+        <>
+          {group && <h3 class="ingredient-group">{group}</h3>}
+          <ul class="ingredients">
+            {items.map((i) => (
+              <li>
+                <label>
+                  <input type="checkbox" />
+                  <span>
+                    {i.amount && <strong>{i.amount} </strong>}
+                    {i.link ? <a href={i.link}>{i.item}</a> : i.item}
+                    {i.optional && <em class="muted"> (optional)</em>}
+                  </span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </>
+      ))
+    }
 
     <div class="content">
       <Content />
@@ -68,11 +88,14 @@ const { Content } = await render(recipe);
   .crumbs { text-transform: capitalize; margin: 0; }
   .lead { font-size: 1.15rem; }
   .hero-photo { border-radius: var(--radius); margin: 1.5rem 0; width: 100%; }
+  .hero-placeholder { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 1.5rem 0; padding: 2rem; }
+  .hero-icon { width: min(260px, 50%); aspect-ratio: 1; object-fit: contain; }
   .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 0.5rem; padding: 1rem; margin: 1.5rem 0; }
   .facts dt { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .facts dd { margin: 0; font-weight: 600; }
   .cap { text-transform: capitalize; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ingredient-group { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
   .ingredients { list-style: none; padding: 0; }
   .ingredients li { padding: 0.35rem 0; border-bottom: 1px dashed var(--border); }
   .ingredients label { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; }

@@ -13,11 +13,13 @@ servings: 12 muffins
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a vanilla poppy seed muffin"
 ingredients:
   - { item: milk, amount: "3/4 cup" }
   - { item: all-purpose flour, amount: "1 1/4 cups" }
   - { item: white sugar, amount: "1/2 cup" }
-  - { item: coconut oil, amount: "1/2 cup, melted" }
+  - { item: coconut oil, amount: "1/2 cup melted" }
   - { item: eggs, amount: "2" }
   - { item: poppy seeds, amount: "1 tbsp" }
   - { item: vanilla extract, amount: "1 tsp" }

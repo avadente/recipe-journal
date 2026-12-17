@@ -13,22 +13,24 @@ servings: about 12 rolls
 cuisine: American
 diet: [vegetarian]
 tags: [breakfast, fall, holiday]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a pumpkin spice cinnamon roll"
 ingredients:
-  - { item: warm milk, amount: "3/4 cup" }
-  - { item: white sugar, amount: "1/4 cup" }
-  - { item: active dry yeast, amount: "2 1/2 tsp" }
-  - { item: egg, amount: "1" }
-  - { item: egg yolk, amount: "1" }
-  - { item: butter, amount: "1/4 cup, melted" }
-  - { item: pumpkin puree, amount: "15 oz" }
-  - { item: all-purpose flour, amount: "5 cups" }
-  - { item: butter, amount: "3/4 cup, melted, for filling" }
-  - { item: brown sugar, amount: "1 cup, for filling" }
-  - { item: cinnamon, amount: "3 tbsp, for filling" }
-  - { item: nutmeg, amount: "1 tsp, for filling" }
-  - { item: cream cheese, amount: "8 oz, for frosting" }
-  - { item: powdered sugar, amount: "1 cup, for frosting" }
-  - { item: vanilla extract, amount: "1 tbsp, for frosting" }
+  - { item: warm milk, amount: "3/4 cup", group: "Dough" }
+  - { item: white sugar, amount: "1/4 cup", group: "Dough" }
+  - { item: active dry yeast, amount: "2 1/2 tsp", group: "Dough" }
+  - { item: egg, amount: "1", group: "Dough" }
+  - { item: egg yolk, amount: "1", group: "Dough" }
+  - { item: butter, amount: "1/4 cup melted", group: "Dough" }
+  - { item: pumpkin puree, amount: "15 oz", group: "Dough" }
+  - { item: all-purpose flour, amount: "5 cups", group: "Dough" }
+  - { item: butter, amount: "3/4 cup melted", group: "Filling" }
+  - { item: brown sugar, amount: "1 cup", group: "Filling" }
+  - { item: cinnamon, amount: "3 tbsp", group: "Filling" }
+  - { item: nutmeg, amount: "1 tsp", group: "Filling" }
+  - { item: cream cheese, amount: "8 oz", group: "Frosting" }
+  - { item: powdered sugar, amount: "1 cup", group: "Frosting" }
+  - { item: vanilla extract, amount: "1 tbsp", group: "Frosting" }
 ---
 
 ## Method

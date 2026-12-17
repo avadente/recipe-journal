@@ -12,6 +12,8 @@ cookMinutes: 18
 servings: 12 muffins
 diet: [vegetarian, nut-free]
 tags: [breakfast, snack, protein]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a chocolate chip muffin with banana"
 ingredients:
   - { item: bananas, amount: "3, mashed" }
   - { item: cinnamon, amount: "a pinch" }

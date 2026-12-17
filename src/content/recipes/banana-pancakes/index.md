@@ -12,6 +12,8 @@ cookMinutes: 10
 servings: 8 pancakes
 diet: [vegetarian, nut-free]
 tags: [breakfast]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of banana pancakes"
 ingredients:
   - { item: banana, amount: "1 1/2, mashed" }
   - { item: brown sugar, amount: "a little bit" }
