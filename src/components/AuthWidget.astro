@@ -36,9 +36,7 @@
 </style>
 
 <script>
-  import { createBrowserClient } from '../lib/supabase-client';
-
-  const supabase = createBrowserClient();
+  import { supabase } from '../lib/supabase-client';
   const trigger = document.getElementById('auth-trigger') as HTMLButtonElement;
   const signedIn = document.getElementById('auth-signed-in')!;
   const emailLink = document.getElementById('auth-email') as HTMLAnchorElement;
@@ -54,6 +52,11 @@
       trigger.hidden = true;
       signedIn.hidden = false;
       emailLink.textContent = session.user.email;
+      form.hidden = true;
+      emailForm.hidden = false;
+      emailForm.reset();
+      sentMsg.hidden = true;
+      (emailForm.querySelector('button') as HTMLButtonElement).disabled = false;
     } else {
       trigger.hidden = false;
       signedIn.hidden = true;

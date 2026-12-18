@@ -55,9 +55,7 @@ const recipeIndex = recipes.map((r) => ({
 </style>
 
 <script>
-  import { createBrowserClient } from '../lib/supabase-client';
-
-  const supabase = createBrowserClient();
+  import { supabase } from '../lib/supabase-client';
   const recipeIndex: { id: string; title: string; type: string; flavor: string[] }[] = JSON.parse(
     document.getElementById('recipe-index')!.textContent!,
   );

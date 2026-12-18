@@ -20,9 +20,7 @@ import Base from '../../layouts/Base.astro';
 </style>
 
 <script>
-  import { createBrowserClient } from '../../lib/supabase-client';
-
-  const supabase = createBrowserClient();
+  import { supabase } from '../../lib/supabase-client';
   const statusEl = document.getElementById('admin-status')!;
   const listEl = document.getElementById('pending-list')!;
 

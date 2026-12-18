@@ -41,9 +41,7 @@ const { recipeId } = Astro.props;
 </style>
 
 <script>
-  import { createBrowserClient } from '../lib/supabase-client';
-
-  const supabase = createBrowserClient();
+  import { supabase } from '../lib/supabase-client';
   const root = document.getElementById('rating-widget')!;
   const recipeId = root.dataset.recipeId!;
   const aggregateEl = document.getElementById('rating-aggregate')!;
