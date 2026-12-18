@@ -85,7 +85,13 @@
     if (!email) return;
     const submitBtn = emailForm.querySelector('button')!;
     submitBtn.disabled = true;
-    await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+    submitBtn.disabled = false;
+    if (error) {
+      console.error('Sending sign-in link failed', error);
+      alert(`Could not send a sign-in link: ${error.message}`);
+      return;
+    }
     sentMsg.hidden = false;
     emailForm.hidden = true;
   });
