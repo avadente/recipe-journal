@@ -208,12 +208,13 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .ingredients-head h2 { margin: 0; }
   .scale { display: flex; align-items: center; gap: 0.35rem; }
   .scale-label { font-size: 0.85rem; }
-  .scale-btn { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
-  .scale-btn.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .scale-btn { font: inherit; font-size: 0.85rem; padding: 0.5rem 0.75rem; min-height: 44px; min-width: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .scale-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
   .ingredient-group { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
   .ingredients { list-style: none; padding: 0; }
   .ingredients li { padding: 0.35rem 0; border-bottom: 1px dashed var(--border); }
-  .ingredients label { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; }
+  .ingredients label { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; padding: 0.3rem 0; }
+  .ingredients input[type='checkbox'] { width: 1.15em; height: 1.15em; accent-color: var(--accent); flex-shrink: 0; }
   .ingredients input:checked + span { text-decoration: line-through; color: var(--muted); }
   .content :global(img) { border-radius: var(--radius); margin-block: 1rem; }
   .content :global(ol li) { margin-bottom: 0.6rem; }

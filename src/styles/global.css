@@ -1,16 +1,33 @@
-/* Pastel theme: lavender background, all text black, one pink (#f527a6) for every accent. */
+/* Pastel theme: lavender background, near-black text, one pink (#f527a6) for every accent.
+   Dark mode follows the system setting (prefers-color-scheme) — same pink accent, a deep
+   plum background instead of a naive inversion. */
 :root {
   --bg: #e6dcf5;          /* lavender */
   --surface: #f7f2fd;     /* pale lavender for cards and inputs */
   --text: #000000;
-  --muted: #000000;       /* secondary text is black too */
+  --muted: #3a3240;       /* near-black with a warm plum tint, for secondary text hierarchy */
   --accent: #f527a6;      /* pink: buttons, chips, borders, link and nav underlines */
+  --accent-text: #000000; /* text/icon color on top of accent-colored backgrounds */
   --border: #d3c4ec;
   --radius: 14px;
   --shadow: 0 1px 2px rgb(80 50 120 / 8%), 0 4px 16px rgb(80 50 120 / 8%);
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #241b2e;
+    --surface: #2f2438;
+    --text: #f3ecf8;
+    --muted: #c9bad6;
+    --accent: #f527a6;
+    --accent-text: #1a0f20;
+    --border: #4a3b56;
+    --shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 4px 16px rgb(0 0 0 / 25%);
+    color-scheme: dark;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -36,10 +53,11 @@ img { max-width: 100%; height: auto; display: block; }
 .btn {
   display: inline-block;
   background: var(--accent);
-  color: var(--text);
+  color: var(--accent-text);
   border: 0;
   border-radius: 999px;
-  padding: 0.6rem 1.2rem;
+  padding: 0.7rem 1.2rem;
+  min-height: 44px;
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -47,8 +65,8 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .btn:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--accent); }
-.btn-ghost:hover { background: var(--accent); filter: none; }
+.btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--accent); min-height: 44px; }
+.btn-ghost:hover { background: var(--accent); color: var(--accent-text); filter: none; }
 
 input[type='search'], input[type='text'], textarea, select {
   font: inherit;
@@ -66,7 +84,7 @@ input[type='search'], input[type='text'], textarea, select {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--text);
+  color: var(--accent-text);
 }
 
 .card {

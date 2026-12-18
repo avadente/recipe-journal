@@ -19,8 +19,16 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f527a6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#241b2e" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
@@ -58,13 +66,26 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
   </body>
 </html>
 
+<script>
+  // Lets the site be installed to a home screen and keep working on a flaky
+  // connection. Navigations always prefer the network (so updates show up
+  // immediately); only build-hashed static assets are cached, which is safe
+  // because a new deploy gives them new filenames instead of reusing old ones.
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+  }
+</script>
+
 <style>
-  .site-header { border-bottom: 1px solid var(--border); background: var(--surface); }
+  .site-header { border-bottom: 1px solid var(--border); background: var(--surface); padding-top: env(safe-area-inset-top); }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
   .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--text); text-decoration: none; }
   nav { display: flex; gap: 1.25rem; }
-  nav a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  nav a { color: var(--muted); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
   nav a:hover, nav a[aria-current='page'] { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
   main { min-height: 70vh; padding-block: 2rem; }
-  .site-footer { border-top: 1px solid var(--border); padding-block: 2rem; margin-top: 4rem; font-size: 0.9rem; }
+  .site-footer { border-top: 1px solid var(--border); padding-block: 2rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); margin-top: 4rem; font-size: 0.9rem; }
+  body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
 </style>
