@@ -33,6 +33,11 @@
   }
   .auth-form form { display: flex; gap: 0.5rem; }
   .auth-form input { flex: 1; }
+  /* .auth-form/.auth-signed-in set their own `display`, which otherwise beats
+     the browser's default `[hidden] { display: none }` rule (author styles
+     always win over user-agent styles) — reassert it here so toggling the
+     `hidden` property actually hides them. */
+  .auth-form[hidden], .auth-signed-in[hidden] { display: none; }
 </style>
 
 <script>

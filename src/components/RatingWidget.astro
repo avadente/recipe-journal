@@ -124,11 +124,16 @@ const { recipeId } = Astro.props;
     if (!user) return;
     const submitBtn = form.querySelector('button')!;
     submitBtn.disabled = true;
-    await supabase.from('ratings').upsert(
+    const { error } = await supabase.from('ratings').upsert(
       { user_id: user.id, recipe_id: recipeId, taste: values.taste, ease: values.ease, overall: values.overall, updated_at: new Date().toISOString() },
       { onConflict: 'user_id,recipe_id' },
     );
     submitBtn.disabled = false;
+    if (error) {
+      console.error('Saving rating failed', error);
+      alert(`Could not save your rating: ${error.message}`);
+      return;
+    }
     savedMsg.hidden = false;
     loadAggregate();
   });
