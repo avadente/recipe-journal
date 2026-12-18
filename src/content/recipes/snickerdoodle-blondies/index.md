@@ -13,6 +13,8 @@ servings: 16 bars
 cuisine: American
 diet: [vegetarian]
 tags: [dessert, bars, fall]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of cinnamon-swirl blondie squares"
 ingredients:
   - { item: butter, amount: "1/2 cup melted", group: "Batter" }
   - { item: "coconut oil (slightly less than a full 1/2 cup)", amount: "1/2 cup, melted", group: "Batter" }

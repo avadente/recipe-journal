@@ -13,6 +13,8 @@ servings: "4-6"
 cuisine: American
 diet: [nut-free]
 tags: [dinner, soup, comfort food]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a bowl of chicken gnocchi soup"
 ingredients:
   - { item: gnocchi, amount: "1 lb" }
   - { item: celery, amount: "1 cup, chopped" }

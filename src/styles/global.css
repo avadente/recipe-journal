@@ -83,3 +83,11 @@ input[type='search'], input[type='text'], textarea, select {
 }
 
 section { margin-block: 3rem; }
+
+@media print {
+  .site-header, .site-footer, .no-print, #finder, #ask, .ask { display: none !important; }
+  body { background: #fff; color: #000; }
+  main { padding-block: 0; min-height: 0; }
+  a { text-decoration: none; color: #000; }
+  .hero-photo, .hero-icon { max-height: 3in; object-fit: contain; }
+}

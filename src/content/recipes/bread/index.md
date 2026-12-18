@@ -12,6 +12,8 @@ cookMinutes: 45
 servings: 1 loaf
 diet: [vegetarian, vegan, dairy-free, nut-free]
 tags: [bread, pantry]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a crusty round loaf of bread"
 ingredients:
   - { item: water, amount: "1 1/3 cups lukewarm" }
   - { item: instant yeast, amount: "2 tsp" }

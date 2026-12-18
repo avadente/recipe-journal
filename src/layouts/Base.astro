@@ -4,12 +4,15 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  /** Path to the social-share image, e.g. a recipe's photo.src or a type icon. Relative to site root. */
+  image?: string;
 }
 
 const SITE_NAME = 'Recipe Journal';
-const { title, description = 'Cooking and baking recipes, and the story of learning to make them.' } = Astro.props;
+const { title, description = 'Cooking and baking recipes, and the story of learning to make them.', image } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const path = Astro.url.pathname;
+const imageUrl = image ? new URL(image, Astro.site) : undefined;
 ---
 
 <!doctype html>
@@ -22,6 +25,12 @@ const path = Astro.url.pathname;
     <meta name="description" content={description} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {imageUrl && <meta property="og:image" content={imageUrl} />}
+    <meta name="twitter:card" content={imageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -13,6 +13,8 @@ servings: about 4 cups
 cuisine: Italian
 diet: [vegetarian, vegan, gluten-free, dairy-free, nut-free]
 tags: [dinner, pantry, pasta]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a pot of simmering tomato sauce"
 ingredients:
   - { item: tomatoes, amount: "5-6 medium, peeled and boiled" }
   - { item: tomato paste, amount: "2 spoonfuls" }

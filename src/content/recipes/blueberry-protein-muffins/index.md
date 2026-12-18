@@ -12,6 +12,8 @@ cookMinutes: 25
 servings: 12 muffins
 diet: [vegetarian]
 tags: [breakfast, snack, protein]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a blueberry muffin"
 ingredients:
   - { item: fresh blueberries, amount: "1 1/2 cups" }
   - { item: honey, amount: "a little bit" }

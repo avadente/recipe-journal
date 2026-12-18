@@ -12,6 +12,8 @@ cookMinutes: 30
 servings: 16 brownies
 diet: [vegetarian]
 tags: [dessert, chocolate]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of fudgy brownies"
 ingredients:
   - { item: all-purpose flour, amount: "1 cup" }
   - { item: salt, amount: "1/2 tsp" }

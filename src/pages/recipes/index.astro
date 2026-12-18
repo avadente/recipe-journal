@@ -77,7 +77,13 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
     <div class="grid" id="results">
       {recipes.map((r) => <div data-id={r.id}><RecipeCard recipe={r} /></div>)}
     </div>
-    <p id="empty" class="muted" hidden>No recipes match those filters yet.</p>
+    <p id="empty" class="muted" hidden>
+      No recipes match those filters yet. <button id="clear-filters" class="link-btn" type="button">Clear all filters</button>,
+      or try <a href="/ask/">asking</a> instead — it can answer in plain English.
+    </p>
+    <div class="load-more-row">
+      <button id="load-more" class="btn btn-ghost" type="button" hidden>Show more recipes</button>
+    </div>
 
     <section id="finder">
       <h2>What can I make?</h2>
@@ -106,6 +112,8 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
   select { text-transform: capitalize; }
   .finder { padding: 1rem; }
   .matches { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.5rem; }
+  .load-more-row { display: flex; justify-content: center; margin-top: 1.5rem; }
+  .link-btn { font: inherit; font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
 </style>
 
 <script>
@@ -129,28 +137,73 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
   const type = $<HTMLSelectElement>('type');
   const flavor = $<HTMLSelectElement>('flavor');
   const season = $<HTMLSelectElement>('season');
+  const loadMore = $<HTMLButtonElement>('load-more');
 
-  function applyFilters() {
+  // Prefill filters from the URL, e.g. /recipes/?type=buns from a recipe page's breadcrumb.
+  const params = new URLSearchParams(location.search);
+  for (const [select, key] of [[category, 'category'], [difficulty, 'difficulty'], [diet, 'diet'], [type, 'type'], [flavor, 'flavor'], [season, 'season']] as const) {
+    const value = params.get(key);
+    if (value) select.value = value;
+  }
+  if (params.get('q')) q.value = params.get('q')!;
+
+  // Tolerates a one-character typo on words of 4+ letters, so e.g. "muffn" still matches "muffin".
+  function editDistanceAtMost1(a: string, b: string): boolean {
+    if (Math.abs(a.length - b.length) > 1) return false;
+    if (a === b) return true;
+    const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a];
+    let i = 0, j = 0, usedEdit = false;
+    while (i < shorter.length && j < longer.length) {
+      if (shorter[i] === longer[j]) { i++; j++; continue; }
+      if (usedEdit) return false;
+      usedEdit = true;
+      if (shorter.length === longer.length) i++;
+      j++;
+    }
+    return true;
+  }
+
+  function wordMatches(word: string, text: string): boolean {
+    if (text.includes(word)) return true;
+    if (word.length < 4) return false;
+    return text.split(/\s+/).some((tw) => editDistanceAtMost1(word, tw));
+  }
+
+  const PAGE_SIZE = 12;
+  let visibleCount = PAGE_SIZE;
+
+  function applyFilters(resetPaging = true) {
+    if (resetPaging) visibleCount = PAGE_SIZE;
     const words = q.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
-    for (const item of data) {
-      const ok =
-        words.every((w) => item.text.includes(w)) &&
+    const matches = data.filter(
+      (item) =>
+        words.every((w) => wordMatches(w, item.text)) &&
         (!category.value || item.category === category.value) &&
         (!difficulty.value || item.difficulty === difficulty.value) &&
         (!time.value || item.minutes <= Number(time.value)) &&
         (!diet.value || item.diet.includes(diet.value)) &&
         (!type.value || item.type === type.value) &&
         (!flavor.value || item.flavor.includes(flavor.value)) &&
-        (!season.value || item.season.includes(season.value));
-      const el = document.querySelector<HTMLElement>(`#results [data-id="${item.id}"]`)!;
-      el.hidden = !ok;
-      if (ok) shown++;
+        (!season.value || item.season.includes(season.value)),
+    );
+    const visibleIds = new Set(matches.slice(0, visibleCount).map((m) => m.id));
+    for (const item of data) {
+      document.querySelector<HTMLElement>(`#results [data-id="${item.id}"]`)!.hidden = !visibleIds.has(item.id);
     }
-    $('count').textContent = `${shown} recipe${shown === 1 ? '' : 's'}`;
-    $('empty').hidden = shown > 0;
+    $('count').textContent = `${matches.length} recipe${matches.length === 1 ? '' : 's'}`;
+    $('empty').hidden = matches.length > 0;
+    loadMore.hidden = matches.length <= visibleCount;
   }
-  [q, category, difficulty, time, diet, type, flavor, season].forEach((el) => el.addEventListener('input', applyFilters));
+  [q, category, difficulty, time, diet, type, flavor, season].forEach((el) => el.addEventListener('input', () => applyFilters()));
+  loadMore.addEventListener('click', () => {
+    visibleCount += PAGE_SIZE;
+    applyFilters(false);
+  });
+  $<HTMLButtonElement>('clear-filters').addEventListener('click', () => {
+    q.value = '';
+    [category, difficulty, time, diet, type, flavor, season].forEach((el) => (el.value = ''));
+    applyFilters();
+  });
   applyFilters();
 
   // ---- What can I make? ----
@@ -167,14 +220,21 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
     matchesEl.replaceChildren();
     if (!owned.length) return;
     const pool = [...owned, ...STAPLES];
+    // Require using a growing share of what you listed, not just any one overlap —
+    // otherwise simple recipes with few non-staple ingredients (bread, pasta) look
+    // deceptively "almost complete" from matching a single common ingredient like
+    // flour, and results get more generic (not more accurate) as you type more.
+    const threshold = Math.ceil(owned.length / 2);
     const ranked = data
       .map((item) => {
         const missing = item.ingredients.filter((i) => !hasIngredient(pool, i));
-        const usesYours = item.ingredients.filter((i) => hasIngredient(owned, i)).length;
-        return { item, missing, usesYours, score: (item.ingredients.length - missing.length) / item.ingredients.length };
+        const matchedOwned = owned.filter((o) => item.ingredients.some((i) => i.includes(o) || o.includes(i)));
+        const surplus = owned.filter((o) => !matchedOwned.includes(o));
+        const usesYours = matchedOwned.length;
+        return { item, missing, matchedOwned, surplus, usesYours, score: (item.ingredients.length - missing.length) / item.ingredients.length };
       })
-      .filter((m) => m.usesYours > 0)
-      .sort((a, b) => b.score - a.score || a.missing.length - b.missing.length);
+      .filter((m) => m.usesYours >= threshold)
+      .sort((a, b) => b.usesYours - a.usesYours || b.score - a.score || a.missing.length - b.missing.length);
 
     if (!ranked.length) {
       const li = document.createElement('li');
@@ -190,9 +250,17 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
       a.textContent = titles.get(m.item.id) ?? m.item.id;
       const note = document.createElement('span');
       note.className = 'muted';
-      note.textContent = m.missing.length
-        ? ` — missing ${m.missing.length}: ${m.missing.join(', ')}`
-        : ' — you have everything!';
+      // Spell out what of your list this recipe actually needs — ingredients you have
+      // but this doesn't use are just as useful to know as the ones you're missing.
+      if (m.surplus.length) {
+        note.textContent =
+          ` — only needs ${m.matchedOwned.join(', ')}, not ${m.surplus.join(', ')}.` +
+          (m.missing.length ? ` Still need ${m.missing.join(', ')}.` : ' You have everything else!');
+      } else {
+        note.textContent = m.missing.length
+          ? ` — missing ${m.missing.length}: ${m.missing.join(', ')}`
+          : ' — you have everything!';
+      }
       li.append(a, note);
       matchesEl.append(li);
     }

@@ -13,6 +13,8 @@ servings: enough for one 9-inch cake or 24 cupcakes
 cuisine: American
 diet: [vegetarian, nut-free]
 tags: [frosting, topping]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a bowl of cream cheese icing"
 ingredients:
   - { item: powdered sugar, amount: "2/3 cup" }
   - { item: cream cheese, amount: "8 oz, slightly warmer than room temperature" }

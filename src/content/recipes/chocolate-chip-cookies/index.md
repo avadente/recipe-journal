@@ -13,6 +13,8 @@ servings: 24 cookies
 cuisine: American
 diet: [vegetarian]
 tags: [dessert, cookies, chocolate]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of a stack of chocolate chip cookies"
 ingredients:
   - { item: all-purpose flour, amount: "3 cups" }
   - { item: baking soda, amount: "1 tsp" }

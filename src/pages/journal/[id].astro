@@ -13,7 +13,7 @@ const { post } = Astro.props as { post: CollectionEntry<'journal'> };
 const { Content } = await render(post);
 ---
 
-<Base title={post.data.title} description={post.data.description}>
+<Base title={post.data.title} description={post.data.description} image={post.data.cover?.src}>
   <article class="narrow">
     <p class="muted"><a href="/journal/">Journal</a> · {formatDate(post.data.date)}</p>
     <h1>{post.data.title}</h1>

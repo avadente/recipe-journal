@@ -1,11 +1,14 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import vercel from '@astrojs/vercel';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 // Pages are pre-built as static HTML; only /api/ask runs on the server (Vercel function).
 export default defineConfig({
+  site: 'https://recipe-journal.com',
   adapter: vercel(),
+  integrations: [sitemap()],
   vite: {
     server: {
       // The project lives on the Windows drive (/mnt/c) but runs in WSL, where file-change

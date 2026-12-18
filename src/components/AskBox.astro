@@ -16,6 +16,7 @@ const { compact = false } = Astro.props;
     </div>
   </form>
   <div class="ask-result" aria-live="polite" hidden>
+    <p class="status muted" hidden></p>
     <p class="answer"></p>
     <ul class="links"></ul>
   </div>
@@ -27,6 +28,7 @@ const { compact = false } = Astro.props;
   .row { display: flex; gap: 0.5rem; }
   .row input { flex: 1; }
   .ask-result { margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+  .status { font-style: italic; font-size: 0.9rem; margin: 0 0 0.5rem; }
   .answer { white-space: pre-wrap; margin: 0 0 0.5rem; }
   .links { margin: 0; padding-left: 1.2rem; }
   .compact .hint { display: none; }
@@ -39,18 +41,38 @@ const { compact = false } = Astro.props;
     const input = root.querySelector('input')!;
     const button = root.querySelector('button')!;
     const result = root.querySelector<HTMLElement>('.ask-result')!;
+    const status = root.querySelector<HTMLElement>('.status')!;
     const answer = root.querySelector('.answer')!;
     const links = root.querySelector('.links')!;
+
+    // Purely cosmetic — the request is a single non-streaming call, so this just
+    // keeps the wait from feeling like a frozen spinner.
+    const THINKING_STEPS = ['Reading the recipe collection…', 'Thinking about your ingredients…', 'Matching it to what I’ve made…'];
+    let thinkingTimer: ReturnType<typeof setInterval> | undefined;
+
+    function startThinking() {
+      let i = 0;
+      status.hidden = false;
+      status.textContent = THINKING_STEPS[0];
+      thinkingTimer = setInterval(() => {
+        i = (i + 1) % THINKING_STEPS.length;
+        status.textContent = THINKING_STEPS[i];
+      }, 1400);
+    }
+    function stopThinking() {
+      clearInterval(thinkingTimer);
+      status.hidden = true;
+    }
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const question = input.value.trim();
       if (!question) return;
       button.disabled = true;
-      button.textContent = 'Thinking…';
       result.hidden = false;
       answer.textContent = '';
       links.replaceChildren();
+      startThinking();
 
       try {
         const res = await fetch('/api/ask', {
@@ -76,6 +98,7 @@ const { compact = false } = Astro.props;
       } catch {
         answer.textContent = 'Could not reach the assistant. Please check your connection and try again.';
       } finally {
+        stopThinking();
         button.disabled = false;
         button.textContent = 'Ask';
       }

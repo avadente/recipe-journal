@@ -19,11 +19,20 @@ for (const ing of d.ingredients) {
   if (!ingredientGroups.has(key)) ingredientGroups.set(key, []);
   ingredientGroups.get(key)!.push(ing);
 }
+
+const allRecipes = await getRecipes();
+const related = allRecipes.filter((r) => r.id !== recipe.id && r.data.type === d.type).slice(0, 3);
+
+const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
 ---
 
-<Base title={d.title} description={d.description}>
+<Base title={d.title} description={d.description} image={ogImage}>
   <article class="narrow">
-    <p class="muted crumbs"><a href="/recipes/">Recipes</a> · {d.category} · {d.type}</p>
+    <p class="muted crumbs">
+      <a href="/recipes/">Recipes</a> ·
+      <a href={`/recipes/?category=${d.category}`}>{d.category}</a> ·
+      <a href={`/recipes/?type=${d.type}`}>{d.type}</a>
+    </p>
     <h1>{d.title}</h1>
     <p class="lead muted">{d.description}</p>
 
@@ -41,7 +50,7 @@ for (const ing of d.ingredients) {
       <div><dt>Prep</dt><dd>{formatMinutes(d.prepMinutes)}</dd></div>
       <div><dt>Cook</dt><dd>{formatMinutes(d.cookMinutes)}</dd></div>
       <div><dt>Total</dt><dd>{formatMinutes(totalMinutes(recipe))}</dd></div>
-      <div><dt>Serves</dt><dd>{d.servings}</dd></div>
+      <div><dt>Serves</dt><dd data-servings={d.servings}>{d.servings}</dd></div>
       <div><dt>Level</dt><dd class="cap">{d.difficulty}</dd></div>
     </dl>
 
@@ -53,7 +62,16 @@ for (const ing of d.ingredients) {
       )
     }
 
-    <h2>Ingredients</h2>
+    <div class="ingredients-head">
+      <h2>Ingredients</h2>
+      <div class="scale no-print" role="group" aria-label="Scale recipe">
+        <span class="muted scale-label">Scale:</span>
+        <button type="button" class="scale-btn" data-scale="0.5">½×</button>
+        <button type="button" class="scale-btn active" data-scale="1">1×</button>
+        <button type="button" class="scale-btn" data-scale="2">2×</button>
+        <button type="button" class="scale-btn" data-scale="3">3×</button>
+      </div>
+    </div>
     {
       [...ingredientGroups].map(([group, items]) => (
         <>
@@ -64,7 +82,7 @@ for (const ing of d.ingredients) {
                 <label>
                   <input type="checkbox" />
                   <span>
-                    {i.amount && <strong>{i.amount} </strong>}
+                    {i.amount && <strong data-original-amount={i.amount}>{i.amount} </strong>}
                     {i.link ? <a href={i.link}>{i.item}</a> : i.item}
                     {i.optional && <em class="muted"> (optional)</em>}
                   </span>
@@ -81,11 +99,102 @@ for (const ing of d.ingredients) {
     </div>
 
     <p class="muted posted">Posted {formatDate(d.date)}</p>
+
+    {
+      related.length > 0 && (
+        <section class="related no-print">
+          <h2>More {d.type}</h2>
+          <ul class="related-list">
+            {related.map((r) => (
+              <li>
+                <a href={`/recipes/${r.id}/`}>{r.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
   </article>
 </Base>
 
+<script>
+  const STORAGE_PREFIX = 'recipe-journal:checked:';
+  const recipeId = location.pathname.split('/').filter(Boolean).pop() ?? 'unknown';
+  const storageKey = STORAGE_PREFIX + recipeId;
+
+  // ---- Ingredient checkbox persistence ----
+  const checkboxes = Array.from(document.querySelectorAll<HTMLInputElement>('.ingredients input[type="checkbox"]'));
+  let checked: number[] = [];
+  try {
+    checked = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+  } catch {
+    checked = [];
+  }
+  checkboxes.forEach((box, i) => {
+    box.checked = checked.includes(i);
+    box.addEventListener('change', () => {
+      const now = checkboxes.reduce<number[]>((acc, b, idx) => (b.checked ? [...acc, idx] : acc), []);
+      localStorage.setItem(storageKey, JSON.stringify(now));
+    });
+  });
+
+  // ---- Servings scaler ----
+  function parseQty(token: string): number | null {
+    const mixed = token.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+    if (mixed) return Number(mixed[1]) + Number(mixed[2]) / Number(mixed[3]);
+    const frac = token.match(/^(\d+)\/(\d+)$/);
+    if (frac) return Number(frac[1]) / Number(frac[2]);
+    const whole = token.match(/^(\d+)$/);
+    if (whole) return Number(whole[1]);
+    return null;
+  }
+
+  function formatQty(value: number): string {
+    const rounded = Math.round(value * 8) / 8; // nearest 1/8
+    const whole = Math.floor(rounded);
+    const frac = rounded - whole;
+    const fracMap: Record<string, string> = {
+      '0.125': '1/8', '0.25': '1/4', '0.375': '3/8', '0.5': '1/2',
+      '0.625': '5/8', '0.75': '3/4', '0.875': '7/8',
+    };
+    const fracStr = fracMap[frac.toFixed(3)];
+    if (!fracStr) return String(whole || rounded);
+    return whole ? `${whole} ${fracStr}` : fracStr;
+  }
+
+  function scaleText(original: string, multiplier: number): string {
+    const m = original.match(/^(~)?(\d+(?:\/\d+)?(?:\s\d+\/\d+)?)/);
+    if (!m) return original;
+    const qty = parseQty(m[2]);
+    if (qty === null) return original;
+    const scaled = formatQty(qty * multiplier);
+    return (m[1] ?? '') + scaled + original.slice(m[0].length);
+  }
+
+  const amountEls = Array.from(document.querySelectorAll<HTMLElement>('[data-original-amount]'));
+  const servingsEl = document.querySelector<HTMLElement>('[data-servings]');
+  const scaleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.scale-btn'));
+
+  scaleButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const multiplier = Number(btn.dataset.scale);
+      scaleButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      amountEls.forEach((el) => {
+        const original = el.dataset.originalAmount!;
+        el.textContent = scaleText(original, multiplier) + ' ';
+      });
+      if (servingsEl) {
+        const original = servingsEl.dataset.servings!;
+        servingsEl.textContent = multiplier === 1 ? original : scaleText(original, multiplier);
+      }
+    });
+  });
+</script>
+
 <style>
   .crumbs { text-transform: capitalize; margin: 0; }
+  .crumbs a { text-decoration: none; }
+  .crumbs a:hover { text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
   .lead { font-size: 1.15rem; }
   .hero-photo { border-radius: var(--radius); margin: 1.5rem 0; width: 100%; }
   .hero-placeholder { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 1.5rem 0; padding: 2rem; }
@@ -95,6 +204,12 @@ for (const ing of d.ingredients) {
   .facts dd { margin: 0; font-weight: 600; }
   .cap { text-transform: capitalize; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .ingredients-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+  .ingredients-head h2 { margin: 0; }
+  .scale { display: flex; align-items: center; gap: 0.35rem; }
+  .scale-label { font-size: 0.85rem; }
+  .scale-btn { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+  .scale-btn.active { background: var(--accent); border-color: var(--accent); font-weight: 600; }
   .ingredient-group { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
   .ingredients { list-style: none; padding: 0; }
   .ingredients li { padding: 0.35rem 0; border-bottom: 1px dashed var(--border); }
@@ -103,4 +218,7 @@ for (const ing of d.ingredients) {
   .content :global(img) { border-radius: var(--radius); margin-block: 1rem; }
   .content :global(ol li) { margin-bottom: 0.6rem; }
   .posted { margin-top: 3rem; font-size: 0.9rem; }
+  .related { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .related-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+  .related-list a { font-weight: 600; }
 </style>

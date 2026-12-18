@@ -13,6 +13,8 @@ servings: "4"
 cuisine: Italian
 diet: [vegetarian, nut-free]
 tags: [dinner, homemade, pasta]
+photo: ./photo.jpg
+photoAlt: "A watercolor illustration of fresh handmade pasta on a fork"
 ingredients:
   - { item: eggs, amount: "3 warmed-to-room temperature" }
   - { item: olive oil, amount: "a drizzle" }

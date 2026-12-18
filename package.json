@@ -9,15 +9,21 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "preview:static": "bash scripts/preview-static.sh",
+    "new-recipe": "node scripts/new-recipe.mjs",
+    "new-post": "node scripts/new-post.mjs",
+    "check-recipes": "node scripts/check-recipes.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^11.0.14",
     "astro": "^7.3.8"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "yaml": "^2.9.1"
   }
 }
