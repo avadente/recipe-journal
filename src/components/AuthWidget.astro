@@ -1,0 +1,88 @@
+---
+// Compact sign-in control for the header. Uses Supabase magic-link (passwordless)
+// auth entirely client-side — no server page needed for sign-in itself.
+---
+
+<div class="auth-widget" id="auth-widget">
+  <button type="button" class="auth-trigger" id="auth-trigger" hidden>Sign in</button>
+  <div class="auth-signed-in" id="auth-signed-in" hidden>
+    <a href="/profile/" class="auth-email" id="auth-email"></a>
+    <button type="button" class="link-btn" id="auth-sign-out">Sign out</button>
+  </div>
+  <div class="auth-form card" id="auth-form" hidden>
+    <p class="muted" id="auth-step-email">Enter your email and we'll send you a sign-in link — no password needed.</p>
+    <form id="auth-email-form">
+      <input type="email" id="auth-email-input" placeholder="you@example.com" required autocomplete="email" />
+      <button type="submit" class="btn">Send link</button>
+    </form>
+    <p class="muted" id="auth-sent" hidden>Check your email for a sign-in link!</p>
+    <button type="button" class="link-btn" id="auth-cancel">Cancel</button>
+  </div>
+</div>
+
+<style>
+  .auth-widget { position: relative; }
+  .auth-trigger { font: inherit; font-weight: 600; background: none; border: 0; color: var(--muted); cursor: pointer; min-height: 44px; }
+  .auth-trigger:hover { color: var(--text); }
+  .auth-signed-in { display: flex; align-items: center; gap: 0.75rem; }
+  .auth-email { font-weight: 600; text-decoration: none; }
+  .link-btn { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+  .auth-form {
+    position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 10;
+    width: min(300px, 90vw); padding: 1rem; display: grid; gap: 0.6rem;
+  }
+  .auth-form form { display: flex; gap: 0.5rem; }
+  .auth-form input { flex: 1; }
+</style>
+
+<script>
+  import { createBrowserClient } from '../lib/supabase-client';
+
+  const supabase = createBrowserClient();
+  const trigger = document.getElementById('auth-trigger') as HTMLButtonElement;
+  const signedIn = document.getElementById('auth-signed-in')!;
+  const emailLink = document.getElementById('auth-email') as HTMLAnchorElement;
+  const signOutBtn = document.getElementById('auth-sign-out')!;
+  const form = document.getElementById('auth-form')!;
+  const emailForm = document.getElementById('auth-email-form') as HTMLFormElement;
+  const emailInput = document.getElementById('auth-email-input') as HTMLInputElement;
+  const sentMsg = document.getElementById('auth-sent')!;
+  const cancelBtn = document.getElementById('auth-cancel')!;
+
+  function render(session: import('@supabase/supabase-js').Session | null) {
+    if (session?.user?.email) {
+      trigger.hidden = true;
+      signedIn.hidden = false;
+      emailLink.textContent = session.user.email;
+    } else {
+      trigger.hidden = false;
+      signedIn.hidden = true;
+    }
+  }
+
+  supabase.auth.getSession().then(({ data }) => render(data.session));
+  supabase.auth.onAuthStateChange((_event, session) => render(session));
+
+  trigger.addEventListener('click', () => {
+    form.hidden = false;
+    trigger.hidden = true;
+  });
+  cancelBtn.addEventListener('click', () => {
+    form.hidden = true;
+    supabase.auth.getSession().then(({ data }) => render(data.session));
+  });
+  emailForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = emailInput.value.trim();
+    if (!email) return;
+    const submitBtn = emailForm.querySelector('button')!;
+    submitBtn.disabled = true;
+    await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.href } });
+    sentMsg.hidden = false;
+    emailForm.hidden = true;
+  });
+  signOutBtn.addEventListener('click', async () => {
+    await supabase.auth.signOut();
+    render(null);
+  });
+</script>

@@ -1,0 +1,56 @@
+-- Ratings: one row per (user, recipe), three axes.
+create table if not exists public.ratings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  recipe_id text not null,
+  taste smallint not null check (taste between 1 and 5),
+  ease smallint not null check (ease between 1 and 5),
+  overall smallint not null check (overall between 1 and 5),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, recipe_id)
+);
+
+alter table public.ratings enable row level security;
+
+drop policy if exists "ratings are publicly readable" on public.ratings;
+create policy "ratings are publicly readable"
+  on public.ratings for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "users manage their own ratings" on public.ratings;
+create policy "users manage their own ratings"
+  on public.ratings for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- Bot-generated recipes, private to the user they were made for, gated by
+-- Ava's review before the user themselves can see them.
+create table if not exists public.generated_recipes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  description text not null,
+  recipe jsonb not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+
+alter table public.generated_recipes enable row level security;
+
+drop policy if exists "users read their own approved generated recipes" on public.generated_recipes;
+create policy "users read their own approved generated recipes"
+  on public.generated_recipes for select
+  to authenticated
+  using (auth.uid() = user_id and status = 'approved');
+
+-- No insert/update policies for anon/authenticated: only the server-side
+-- service-role key (which bypasses RLS) writes these rows, via the
+-- recommendation and admin-review API routes.
+
+create index if not exists ratings_recipe_id_idx on public.ratings (recipe_id);
+create index if not exists generated_recipes_user_id_idx on public.generated_recipes (user_id);
+create index if not exists generated_recipes_status_idx on public.generated_recipes (status);

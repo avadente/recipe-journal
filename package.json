@@ -13,13 +13,16 @@
     "new-recipe": "node scripts/new-recipe.mjs",
     "new-post": "node scripts/new-post.mjs",
     "check-recipes": "node scripts/check-recipes.mjs",
+    "migrate": "node scripts/migrate.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
     "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vercel": "^11.0.14",
-    "astro": "^7.3.8"
+    "@supabase/supabase-js": "^2.120.1",
+    "astro": "^7.3.8",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

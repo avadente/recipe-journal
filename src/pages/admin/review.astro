@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Review generated recipes" description="Approve or reject bot-drafted recipe ideas before they reach a user's profile.">
+  <div class="narrow">
+    <h1>Review generated recipes</h1>
+    <p class="muted" id="admin-status">Checking access…</p>
+    <ul class="pending-list" id="pending-list"></ul>
+  </div>
+</Base>
+
+<style>
+  .pending-list { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
+  .pending-item { padding: 1.25rem; }
+  .pending-item h3 { margin: 0 0 0.25rem; }
+  .pending-item .meta { font-size: 0.85rem; margin: 0.5rem 0; }
+  .pending-item ul { margin: 0.5rem 0; padding-left: 1.2rem; }
+  .pending-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+</style>
+
+<script>
+  import { createBrowserClient } from '../../lib/supabase-client';
+
+  const supabase = createBrowserClient();
+  const statusEl = document.getElementById('admin-status')!;
+  const listEl = document.getElementById('pending-list')!;
+
+  async function authHeader() {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  }
+
+  function renderRecipe(g: any) {
+    const li = document.createElement('li');
+    li.className = 'pending-item card';
+    const r = g.recipe;
+    li.innerHTML = `
+      <h3></h3>
+      <p class="muted desc"></p>
+      <p class="meta muted"></p>
+      <ul class="ingredients-list"></ul>
+      <ol class="method-list"></ol>
+      <div class="pending-actions">
+        <button type="button" class="btn approve">Approve</button>
+        <button type="button" class="btn btn-ghost reject">Reject</button>
+      </div>
+    `;
+    li.querySelector('h3')!.textContent = g.title;
+    li.querySelector('.desc')!.textContent = g.description;
+    li.querySelector('.meta')!.textContent = `${r.category} · ${r.type} · ${r.difficulty} · prep ${r.prepMinutes}min / cook ${r.cookMinutes}min · serves ${r.servings}`;
+    const ingList = li.querySelector('.ingredients-list')!;
+    for (const i of r.ingredients ?? []) {
+      const item = document.createElement('li');
+      item.textContent = `${i.amount} ${i.item}`;
+      ingList.append(item);
+    }
+    const methodList = li.querySelector('.method-list')!;
+    for (const step of r.method ?? []) {
+      const item = document.createElement('li');
+      item.textContent = step;
+      methodList.append(item);
+    }
+
+    li.querySelector('.approve')!.addEventListener('click', () => decide(g.id, 'approve', li));
+    li.querySelector('.reject')!.addEventListener('click', () => decide(g.id, 'reject', li));
+    return li;
+  }
+
+  async function decide(id: string, decision: 'approve' | 'reject', li: HTMLElement) {
+    const headers = { 'Content-Type': 'application/json', ...(await authHeader()) };
+    const res = await fetch('/api/admin/review', { method: 'POST', headers, body: JSON.stringify({ id, decision }) });
+    if (res.ok) li.remove();
+    else alert('Could not save that decision — please try again.');
+  }
+
+  async function load() {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) {
+      statusEl.textContent = 'Sign in above (as the site owner) to review pending recipes.';
+      return;
+    }
+    const res = await fetch('/api/admin/review', { headers: await authHeader() });
+    if (res.status === 403) {
+      statusEl.textContent = "You're signed in, but this page is only for the site owner.";
+      return;
+    }
+    const { pending } = await res.json();
+    if (!pending.length) {
+      statusEl.textContent = 'Nothing pending review right now.';
+      return;
+    }
+    statusEl.textContent = `${pending.length} recipe${pending.length === 1 ? '' : 's'} awaiting review:`;
+    listEl.replaceChildren(...pending.map(renderRecipe));
+  }
+
+  load();
+  supabase.auth.onAuthStateChange(() => load());
+</script>

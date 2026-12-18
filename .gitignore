@@ -28,3 +28,5 @@ pnpm-debug.log*
 
 # Original recipe-card photo scans (already imported into src/content/recipes/*/photo.jpeg)
 Recipe_Images/
+.vercel
+.env*

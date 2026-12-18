@@ -1,0 +1,190 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRecipes } from '../lib/recipes';
+
+const recipes = await getRecipes();
+const recipeIndex = recipes.map((r) => ({
+  id: r.id,
+  title: r.data.title,
+  type: r.data.type,
+  flavor: r.data.flavor,
+}));
+---
+
+<Base title="My profile" description="Your ratings, recipe recommendations, and recipes drafted just for you.">
+  <div class="narrow">
+    <h1>My profile</h1>
+    <div id="profile-signed-out">
+      <p class="muted">Sign in above to see your ratings and recommendations.</p>
+    </div>
+
+    <div id="profile-signed-in" hidden>
+      <section>
+        <h2>Your ratings</h2>
+        <ul class="plain-list" id="ratings-list"></ul>
+        <p class="muted" id="ratings-empty" hidden>You haven't rated any recipes yet — find one on the <a href="/recipes/">recipes page</a> and give it a try!</p>
+      </section>
+
+      <section>
+        <h2>Recommended for you</h2>
+        <p class="muted" id="rec-explainer" hidden>Based on what you've rated highly:</p>
+        <ul class="plain-list" id="existing-recs"></ul>
+        <p class="muted" id="rec-need-more" hidden>Rate a few more recipes (especially ones you loved) and I'll start suggesting more here.</p>
+        <div id="generate-section" hidden>
+          <p class="muted">Running out of matches in the existing collection?</p>
+          <button type="button" class="btn" id="generate-btn">Get a brand-new recipe idea for me</button>
+          <p class="muted" id="generate-status" hidden></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Recipes drafted for you</h2>
+        <ul class="plain-list" id="generated-list"></ul>
+        <p class="muted" id="generated-empty" hidden>Nothing here yet — ask for a recommendation above once you've rated a few favorites.</p>
+      </section>
+    </div>
+  </div>
+</Base>
+
+<script is:inline type="application/json" id="recipe-index" set:html={JSON.stringify(recipeIndex)} />
+
+<style>
+  .plain-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .plain-list li { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+  #generate-section { margin-top: 1rem; }
+</style>
+
+<script>
+  import { createBrowserClient } from '../lib/supabase-client';
+
+  const supabase = createBrowserClient();
+  const recipeIndex: { id: string; title: string; type: string; flavor: string[] }[] = JSON.parse(
+    document.getElementById('recipe-index')!.textContent!,
+  );
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const signedOut = $('profile-signed-out');
+  const signedIn = $('profile-signed-in');
+  const ratingsList = $('ratings-list');
+  const ratingsEmpty = $('ratings-empty');
+  const recExplainer = $('rec-explainer');
+  const existingRecs = $('existing-recs');
+  const recNeedMore = $('rec-need-more');
+  const generateSection = $('generate-section');
+  const generateBtn = $<HTMLButtonElement>('generate-btn');
+  const generateStatus = $('generate-status');
+  const generatedList = $('generated-list');
+  const generatedEmpty = $('generated-empty');
+
+  async function load() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (!user) {
+      signedOut.hidden = false;
+      signedIn.hidden = true;
+      return;
+    }
+    signedOut.hidden = true;
+    signedIn.hidden = false;
+
+    const { data: ratings } = await supabase
+      .from('ratings')
+      .select('recipe_id, taste, ease, overall')
+      .eq('user_id', user.id)
+      .order('updated_at', { ascending: false });
+
+    const byId = new Map(recipeIndex.map((r) => [r.id, r]));
+    ratingsList.replaceChildren();
+    for (const r of ratings ?? []) {
+      const li = document.createElement('li');
+      const title = byId.get(r.recipe_id)?.title ?? r.recipe_id;
+      const a = document.createElement('a');
+      a.href = `/recipes/${r.recipe_id}/`;
+      a.textContent = title;
+      const note = document.createElement('span');
+      note.className = 'muted';
+      note.textContent = ` — taste ${r.taste}★, ease ${r.ease}★, overall ${r.overall}★`;
+      li.append(a, note);
+      ratingsList.append(li);
+    }
+    ratingsEmpty.hidden = (ratings?.length ?? 0) > 0;
+
+    // Build a taste profile from recipes rated overall >= 4, then score
+    // every not-yet-rated recipe by shared flavor/type.
+    const ratedIds = new Set((ratings ?? []).map((r) => r.recipe_id));
+    const liked = (ratings ?? []).filter((r) => r.overall >= 4).map((r) => byId.get(r.recipe_id)).filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+    if (liked.length === 0) {
+      recNeedMore.hidden = false;
+      recExplainer.hidden = true;
+      generateSection.hidden = true;
+    } else {
+      const flavorScore = new Map<string, number>();
+      const typeScore = new Map<string, number>();
+      for (const r of liked) {
+        for (const f of r.flavor) flavorScore.set(f, (flavorScore.get(f) ?? 0) + 1);
+        typeScore.set(r.type, (typeScore.get(r.type) ?? 0) + 1);
+      }
+      const scored = recipeIndex
+        .filter((r) => !ratedIds.has(r.id))
+        .map((r) => {
+          const flavorMatch = r.flavor.reduce((sum, f) => sum + (flavorScore.get(f) ?? 0), 0);
+          const typeMatch = (typeScore.get(r.type) ?? 0) * 2; // weight type match higher than a single shared flavor
+          return { r, score: flavorMatch + typeMatch };
+        })
+        .filter((s) => s.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 6);
+
+      existingRecs.replaceChildren();
+      for (const { r } of scored) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `/recipes/${r.id}/`;
+        a.textContent = r.title;
+        li.append(a);
+        existingRecs.append(li);
+      }
+      recExplainer.hidden = scored.length === 0;
+
+      // Prioritize existing matches; only offer to generate a new one once
+      // the existing collection is running thin on good matches.
+      generateSection.hidden = scored.length >= 3;
+    }
+
+    const { data: generated } = await supabase
+      .from('generated_recipes')
+      .select('id, title, description')
+      .eq('user_id', user.id)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
+    generatedList.replaceChildren();
+    for (const g of generated ?? []) {
+      const li = document.createElement('li');
+      const strong = document.createElement('strong');
+      strong.textContent = g.title;
+      const desc = document.createElement('p');
+      desc.className = 'muted';
+      desc.textContent = g.description;
+      li.append(strong, desc);
+      generatedList.append(li);
+    }
+    generatedEmpty.hidden = (generated?.length ?? 0) > 0;
+  }
+
+  generateBtn.addEventListener('click', async () => {
+    const { data } = await supabase.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) return;
+    generateBtn.disabled = true;
+    generateStatus.hidden = false;
+    generateStatus.textContent = 'Dreaming up a recipe…';
+    const res = await fetch('/api/recommendations', { method: 'POST', headers: { Authorization: `Bearer ${token}` } });
+    const result = await res.json().catch(() => ({ error: 'Something went wrong.' }));
+    generateStatus.textContent = result.error ?? result.message;
+    generateBtn.disabled = false;
+  });
+
+  load();
+  supabase.auth.onAuthStateChange(() => load());
+</script>

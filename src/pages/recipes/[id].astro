@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import RatingWidget from '../../components/RatingWidget.astro';
 import { getRecipes, formatMinutes, totalMinutes, formatDate, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
@@ -99,6 +100,8 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
     </div>
 
     <p class="muted posted">Posted {formatDate(d.date)}</p>
+
+    <RatingWidget recipeId={recipe.id} />
 
     {
       related.length > 0 && (

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AuthWidget from '../components/AuthWidget.astro';
 
 interface Props {
   title?: string;
@@ -54,6 +55,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
           <a href="/recipes/" aria-current={path.startsWith('/recipes') ? 'page' : undefined}>Recipes</a>
           <a href="/journal/" aria-current={path.startsWith('/journal') ? 'page' : undefined}>Journal</a>
           <a href="/ask/" aria-current={path.startsWith('/ask') ? 'page' : undefined}>Ask</a>
+          <AuthWidget />
         </nav>
       </div>
     </header>

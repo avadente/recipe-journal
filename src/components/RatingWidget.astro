@@ -1,0 +1,137 @@
+---
+interface Props {
+  recipeId: string;
+}
+const { recipeId } = Astro.props;
+---
+
+<div class="rating-widget card no-print" id="rating-widget" data-recipe-id={recipeId}>
+  <h2>Rate this recipe</h2>
+  <p class="muted" id="rating-aggregate">Loading ratings…</p>
+
+  <div id="rating-signed-out" hidden>
+    <p class="muted">Sign in above to rate a recipe you've tried.</p>
+  </div>
+
+  <form id="rating-form" hidden>
+    <div class="rating-row">
+      <span>Taste</span>
+      <div class="stars" data-field="taste"></div>
+    </div>
+    <div class="rating-row">
+      <span>Ease of making</span>
+      <div class="stars" data-field="ease"></div>
+    </div>
+    <div class="rating-row">
+      <span>Overall experience</span>
+      <div class="stars" data-field="overall"></div>
+    </div>
+    <button type="submit" class="btn">Save rating</button>
+    <p class="muted" id="rating-saved" hidden>Saved — thanks for rating it!</p>
+  </form>
+</div>
+
+<style>
+  .rating-widget { padding: 1.25rem; margin-top: 2rem; }
+  .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.6rem; }
+  .stars { display: flex; gap: 0.15rem; }
+  .star { font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; }
+  .star.filled { color: var(--accent); }
+  #rating-form button { margin-top: 0.75rem; }
+</style>
+
+<script>
+  import { createBrowserClient } from '../lib/supabase-client';
+
+  const supabase = createBrowserClient();
+  const root = document.getElementById('rating-widget')!;
+  const recipeId = root.dataset.recipeId!;
+  const aggregateEl = document.getElementById('rating-aggregate')!;
+  const signedOutEl = document.getElementById('rating-signed-out')!;
+  const form = document.getElementById('rating-form') as HTMLFormElement;
+  const savedMsg = document.getElementById('rating-saved')!;
+
+  const FIELDS = ['taste', 'ease', 'overall'] as const;
+  type Field = (typeof FIELDS)[number];
+  const values: Record<Field, number> = { taste: 0, ease: 0, overall: 0 };
+
+  function buildStars(field: Field) {
+    const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
+    container.replaceChildren();
+    for (let i = 1; i <= 5; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'star';
+      btn.textContent = '★';
+      btn.setAttribute('aria-label', `${field}: ${i} of 5`);
+      btn.addEventListener('click', () => {
+        values[field] = i;
+        renderStars(field);
+      });
+      container.append(btn);
+    }
+  }
+  function renderStars(field: Field) {
+    const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
+    container.querySelectorAll('.star').forEach((el, i) => el.classList.toggle('filled', i < values[field]));
+  }
+  FIELDS.forEach(buildStars);
+
+  async function loadAggregate() {
+    const { data } = await supabase.from('ratings').select('taste,ease,overall').eq('recipe_id', recipeId);
+    if (!data || data.length === 0) {
+      aggregateEl.textContent = 'No ratings yet — be the first!';
+      return;
+    }
+    const avg = (key: Field) => (data.reduce((sum, r) => sum + r[key], 0) / data.length).toFixed(1);
+    aggregateEl.textContent =
+      `${data.length} rating${data.length === 1 ? '' : 's'} — ` +
+      `taste ${avg('taste')}★, ease ${avg('ease')}★, overall ${avg('overall')}★`;
+  }
+
+  async function loadOwnRating(userId: string) {
+    const { data } = await supabase.from('ratings').select('taste,ease,overall').eq('recipe_id', recipeId).eq('user_id', userId).maybeSingle();
+    if (data) {
+      values.taste = data.taste;
+      values.ease = data.ease;
+      values.overall = data.overall;
+      FIELDS.forEach(renderStars);
+    }
+  }
+
+  async function init() {
+    await loadAggregate();
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (user) {
+      signedOutEl.hidden = true;
+      form.hidden = false;
+      await loadOwnRating(user.id);
+    } else {
+      signedOutEl.hidden = false;
+      form.hidden = true;
+    }
+  }
+  init();
+  supabase.auth.onAuthStateChange(() => init());
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!values.taste || !values.ease || !values.overall) {
+      alert('Please rate all three before saving.');
+      return;
+    }
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) return;
+    const submitBtn = form.querySelector('button')!;
+    submitBtn.disabled = true;
+    await supabase.from('ratings').upsert(
+      { user_id: user.id, recipe_id: recipeId, taste: values.taste, ease: values.ease, overall: values.overall, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,recipe_id' },
+    );
+    submitBtn.disabled = false;
+    savedMsg.hidden = false;
+    loadAggregate();
+  });
+</script>
