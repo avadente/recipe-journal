@@ -6,7 +6,7 @@ const posts = await getJournal();
 ---
 
 <Base title="Journal" description="Notes and stories from my cooking and baking journey.">
-  <div class="narrow">
+  <div class="narrow content-panel">
     <h1>Journal</h1>
     <p class="muted">Notes from the kitchen: wins, flops, and everything I'm learning along the way.</p>
     <ul class="posts">
@@ -30,9 +30,18 @@ const posts = await getJournal();
   .date { font-size: 0.9rem; }
   .posts p { margin: 0.5rem 0 0; }
 
-  /* Polka-dot backdrop for the journal listing page. */
+  /* Polka-dot backdrop for the journal listing page. Content sits on a solid
+     panel so the dots only show in the margins, never directly behind
+     running text. */
   :global(body) {
     background-image: radial-gradient(var(--pink) 3px, transparent 3px);
     background-size: 24px 24px;
+  }
+  .content-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
+    margin-block: 1.5rem;
   }
 </style>

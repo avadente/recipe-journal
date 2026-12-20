@@ -42,35 +42,40 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
           <option value="cooking">Cooking</option>
           <option value="baking">Baking</option>
         </select>
-        <select id="difficulty" aria-label="Difficulty">
-          <option value="">Any difficulty</option>
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
-        </select>
-        <select id="time" aria-label="Total time">
-          <option value="">Any time</option>
-          <option value="30">30 min or less</option>
-          <option value="60">1 hour or less</option>
-          <option value="120">2 hours or less</option>
-        </select>
-        <select id="diet" aria-label="Diet">
-          <option value="">Any diet</option>
-          {allDiets.map((d) => <option value={d}>{d}</option>)}
-        </select>
-        <select id="type" aria-label="Type">
-          <option value="">Any type</option>
-          {allTypes.map((t) => <option value={t}>{t}</option>)}
-        </select>
-        <select id="flavor" aria-label="Flavor">
-          <option value="">Any flavor</option>
-          {allFlavors.map((f) => <option value={f}>{f}</option>)}
-        </select>
-        <select id="season" aria-label="Season">
-          <option value="">Any season</option>
-          {allSeasons.map((s) => <option value={s}>{s}</option>)}
-        </select>
       </div>
+      <details id="more-filters">
+        <summary>More filters</summary>
+        <div class="filter-row">
+          <select id="difficulty" aria-label="Difficulty">
+            <option value="">Any difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+          <select id="time" aria-label="Total time">
+            <option value="">Any time</option>
+            <option value="30">30 min or less</option>
+            <option value="60">1 hour or less</option>
+            <option value="120">2 hours or less</option>
+          </select>
+          <select id="diet" aria-label="Diet">
+            <option value="">Any diet</option>
+            {allDiets.map((d) => <option value={d}>{d}</option>)}
+          </select>
+          <select id="type" aria-label="Type">
+            <option value="">Any type</option>
+            {allTypes.map((t) => <option value={t}>{t}</option>)}
+          </select>
+          <select id="flavor" aria-label="Flavor">
+            <option value="">Any flavor</option>
+            {allFlavors.map((f) => <option value={f}>{f}</option>)}
+          </select>
+          <select id="season" aria-label="Season">
+            <option value="">Any season</option>
+            {allSeasons.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </div>
+      </details>
     </div>
 
     <p id="count" class="muted"></p>
@@ -110,6 +115,11 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
   .filters { padding: 1rem; display: grid; gap: 0.75rem; margin-bottom: 1rem; }
   .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
   select { text-transform: capitalize; }
+  #more-filters summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 44px; display: flex; align-items: center; list-style: none; }
+  #more-filters summary::-webkit-details-marker { display: none; }
+  #more-filters summary::before { content: '▸ '; }
+  #more-filters[open] summary::before { content: '▾ '; }
+  #more-filters .filter-row { margin-top: 0.75rem; }
   .finder { padding: 1rem; }
   .matches { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.5rem; }
   .load-more-row { display: flex; justify-content: center; margin-top: 1.5rem; }
@@ -141,10 +151,17 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
 
   // Prefill filters from the URL, e.g. /recipes/?type=buns from a recipe page's breadcrumb.
   const params = new URLSearchParams(location.search);
+  let prefilledAdvancedFilter = false;
   for (const [select, key] of [[category, 'category'], [difficulty, 'difficulty'], [diet, 'diet'], [type, 'type'], [flavor, 'flavor'], [season, 'season']] as const) {
     const value = params.get(key);
-    if (value) select.value = value;
+    if (value) {
+      select.value = value;
+      if (select !== category) prefilledAdvancedFilter = true;
+    }
   }
+  // If a link pointed at a filter tucked under "More filters" (e.g. a type
+  // breadcrumb), open that panel so the active filter isn't hidden from view.
+  if (prefilledAdvancedFilter) $<HTMLDetailsElement>('more-filters').open = true;
   if (params.get('q')) q.value = params.get('q')!;
 
   // Tolerates a one-character typo on words of 4+ letters, so e.g. "muffn" still matches "muffin".

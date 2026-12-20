@@ -28,7 +28,7 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
 ---
 
 <Base title={d.title} description={d.description} image={ogImage}>
-  <article class="narrow">
+  <article class="narrow content-panel">
     <p class="muted crumbs">
       <a href="/recipes/">Recipes</a> ·
       <a href={`/recipes/?category=${d.category}`}>{d.category}</a> ·
@@ -226,8 +226,18 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .related-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
   .related-list a { font-weight: 600; }
 
-  /* Two-tone striped backdrop for individual recipe pages. */
+  /* Two-tone striped backdrop for individual recipe pages. Content sits on a
+     solid panel so the pattern only shows in the margins, never directly
+     behind running text — it was hurting readability when text sat right on
+     top of the stripes. */
   :global(body) {
     background-image: repeating-linear-gradient(90deg, #d8c3e8 0 40px, #c2a3d9 40px 80px);
+  }
+  .content-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
+    margin-block: 1.5rem;
   }
 </style>
