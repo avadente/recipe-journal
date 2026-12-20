@@ -24,8 +24,8 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#d9728f" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#352a24" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f527a6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#241b2e" media="(prefers-color-scheme: dark)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -43,7 +43,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Quicksand:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -83,7 +83,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
 <style>
   .site-header { border-bottom: 1px solid var(--border); background: var(--surface); padding-top: env(safe-area-inset-top); }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
-  .brand { font-family: var(--display); font-size: 1.4rem; font-weight: 600; color: var(--text); text-decoration: none; }
+  .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--text); text-decoration: none; }
   nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
   nav a { color: var(--muted); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
   nav a:hover, nav a[aria-current='page'] { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }

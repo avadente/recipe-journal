@@ -1,37 +1,31 @@
-/* Holly Hobbie–inspired theme: warm dusty pastels (cream, dusty rose, sage,
-   butter) instead of the earlier cool lavender/magenta pairing, a rounded
-   bubble-letter display face, and a dashed "stitch" border motif on cards.
-   Dark mode follows the system setting (prefers-color-scheme) — same dusty
-   rose accent, a deep warm cocoa background instead of a naive inversion. */
+/* Pastel theme: lavender background, near-black text, one pink (#f527a6) for every accent.
+   Dark mode follows the system setting (prefers-color-scheme) — same pink accent, a deep
+   plum background instead of a naive inversion. */
 :root {
-  --bg: #fdf6ec;          /* warm cream */
-  --surface: #fffaf2;     /* warm off-white for cards and inputs */
-  --text: #5b4332;        /* cocoa brown */
-  --muted: #8a6f5c;       /* warm muted brown, for secondary text hierarchy */
-  --accent: #d9728f;      /* dusty rose: buttons, chips, borders, link and nav underlines */
-  --accent-text: #2a1118; /* dark warm plum — accent's own luminance needs a dark, not light, foreground */
-  --border: #d9c3a8;      /* warm tan "stitch" color */
-  --mint: #a8d5ba;        /* secondary accent: chips, dividers */
-  --butter: #f3d98a;      /* secondary accent: chips, dividers */
-  --radius: 18px;
-  --shadow: 0 2px 0 rgb(91 67 50 / 8%), 0 8px 20px rgb(91 67 50 / 10%);
-  --display: 'Fredoka', 'Quicksand', system-ui, sans-serif;
-  --sans: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bg: #e6dcf5;          /* lavender */
+  --surface: #f7f2fd;     /* pale lavender for cards and inputs */
+  --text: #000000;
+  --muted: #3a3240;       /* near-black with a warm plum tint, for secondary text hierarchy */
+  --accent: #f527a6;      /* pink: buttons, chips, borders, link and nav underlines */
+  --accent-text: #000000; /* text/icon color on top of accent-colored backgrounds */
+  --border: #d3c4ec;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgb(80 50 120 / 8%), 0 4px 16px rgb(80 50 120 / 8%);
+  --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #352a24;
-    --surface: #40332b;
-    --text: #f3e9dc;
-    --muted: #cdb8a4;
-    --accent: #d9728f;
-    --accent-text: #2a1118;
-    --border: #6b5544;
-    --mint: #7cbd97;
-    --butter: #c9972a;
-    --shadow: 0 2px 0 rgb(0 0 0 / 25%), 0 8px 20px rgb(0 0 0 / 30%);
+    --bg: #241b2e;
+    --surface: #2f2438;
+    --text: #f3ecf8;
+    --muted: #c9bad6;
+    --accent: #f527a6;
+    --accent-text: #1a0f20;
+    --border: #4a3b56;
+    --shadow: 0 1px 2px rgb(0 0 0 / 25%), 0 4px 16px rgb(0 0 0 / 25%);
     color-scheme: dark;
   }
 }
@@ -51,7 +45,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { font-family: var(--display); line-height: 1.2; font-weight: 600; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; font-weight: 600; }
 h1 { font-size: clamp(2rem, 5vw, 3rem); margin: 0 0 0.5rem; }
 a { color: var(--text); text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 img { max-width: 100%; height: auto; display: block; }
@@ -75,7 +69,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .btn:hover { filter: brightness(1.08); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
-.btn-ghost { background: transparent; color: var(--text); border: 2px dashed var(--accent); min-height: 44px; }
+.btn-ghost { background: transparent; color: var(--text); border: 2px solid var(--accent); min-height: 44px; }
 .btn-ghost:hover { background: var(--accent); color: var(--accent-text); filter: none; }
 
 input[type='search'], input[type='text'], textarea, select {
@@ -99,7 +93,7 @@ input[type='search'], input[type='text'], textarea, select {
 
 .card {
   background: var(--surface);
-  border: 2px dashed var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
