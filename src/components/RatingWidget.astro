@@ -61,6 +61,27 @@ const { recipeId } = Astro.props;
   #rating-form label { display: block; margin-top: 1rem; font-weight: 600; }
   #rating-notes-input { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.4rem; resize: vertical; }
   #rating-form button { margin-top: 0.75rem; }
+
+  /* Sprinkle burst, played when any category hits a full 5/5. Particles are
+     absolutely positioned within .rating-widget (already position: relative)
+     and remove themselves once their fall animation finishes. */
+  :global(.sprinkle) {
+    position: absolute;
+    top: -10px;
+    width: 8px;
+    height: 16px;
+    border-radius: 3px;
+    pointer-events: none;
+    z-index: 5;
+    animation: sprinkle-fall linear forwards;
+  }
+  @keyframes sprinkle-fall {
+    from { transform: translateY(0) rotate(var(--sprinkle-rot, 0deg)); opacity: 1; }
+    to { transform: translateY(220px) rotate(calc(var(--sprinkle-rot, 0deg) + 220deg)); opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.sprinkle) { display: none; }
+  }
 </style>
 
 <script>
@@ -82,6 +103,27 @@ const { recipeId } = Astro.props;
   // than trying to win a timing race against the load.
   let userHasEdited = false;
 
+  const SPRINKLE_COLORS = ['#e8a9c2', '#8fcfc5', '#8ab8d9', '#f0a202', '#c45f87'];
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function sprinkleBurst(container: HTMLElement) {
+    if (prefersReducedMotion) return;
+    const rect = container.getBoundingClientRect();
+    const widgetRect = root.getBoundingClientRect();
+    const originX = rect.left - widgetRect.left + rect.width / 2;
+    for (let n = 0; n < 24; n++) {
+      const bit = document.createElement('span');
+      bit.className = 'sprinkle';
+      bit.style.left = `${originX + (Math.random() - 0.5) * 160}px`;
+      bit.style.background = SPRINKLE_COLORS[n % SPRINKLE_COLORS.length];
+      bit.style.setProperty('--sprinkle-rot', `${Math.random() * 360}deg`);
+      bit.style.animationDuration = `${0.6 + Math.random() * 0.4}s`;
+      bit.style.animationDelay = `${Math.random() * 0.15}s`;
+      bit.addEventListener('animationend', () => bit.remove());
+      root.append(bit);
+    }
+  }
+
   function buildStars(field: Field) {
     const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
     container.replaceChildren();
@@ -95,6 +137,7 @@ const { recipeId } = Astro.props;
         userHasEdited = true;
         values[field] = i;
         renderStars(field);
+        if (i === 5) sprinkleBurst(container);
       });
       container.append(btn);
     }
