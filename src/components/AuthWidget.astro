@@ -10,12 +10,24 @@
     <button type="button" class="link-btn" id="auth-sign-out">Sign out</button>
   </div>
   <div class="auth-form card" id="auth-form" hidden>
-    <p class="muted" id="auth-step-email">Enter your email and we'll send you a sign-in link — no password needed.</p>
-    <form id="auth-email-form">
-      <input type="email" id="auth-email-input" placeholder="you@example.com" required autocomplete="email" />
-      <button type="submit" class="btn">Send link</button>
-    </form>
-    <p class="muted" id="auth-sent" hidden>Check your email for a sign-in link!</p>
+    <div id="auth-mode-link">
+      <p class="muted" id="auth-step-email">Enter your email and we'll send you a sign-in link — no password needed.</p>
+      <form id="auth-email-form">
+        <input type="email" id="auth-email-input" placeholder="you@example.com" required autocomplete="email" />
+        <button type="submit" class="btn">Send link</button>
+      </form>
+      <p class="muted" id="auth-sent" hidden>Check your email for a sign-in link!</p>
+      <button type="button" class="link-btn" id="auth-use-password">Have a password? Sign in with it</button>
+    </div>
+    <div id="auth-mode-password" hidden>
+      <p class="muted">Sign in with your email and password.</p>
+      <form id="auth-password-form">
+        <input type="email" id="auth-password-email-input" placeholder="you@example.com" required autocomplete="email" />
+        <input type="password" id="auth-password-input" placeholder="Password" required autocomplete="current-password" />
+        <button type="submit" class="btn">Sign in</button>
+      </form>
+      <button type="button" class="link-btn" id="auth-use-link">Email me a sign-in link instead</button>
+    </div>
     <button type="button" class="link-btn" id="auth-cancel">Cancel</button>
   </div>
 </div>
@@ -33,6 +45,8 @@
   }
   .auth-form form { display: flex; gap: 0.5rem; }
   .auth-form input { flex: 1; }
+  #auth-password-form { flex-direction: column; }
+  #auth-use-password, #auth-use-link { display: block; margin-top: 0.6rem; }
   /* .auth-form/.auth-signed-in set their own `display`, which otherwise beats
      the browser's default `[hidden] { display: none }` rule (author styles
      always win over user-agent styles) — reassert it here so toggling the
@@ -47,10 +61,28 @@
   const emailLink = document.getElementById('auth-email') as HTMLAnchorElement;
   const signOutBtn = document.getElementById('auth-sign-out')!;
   const form = document.getElementById('auth-form')!;
+  const modeLink = document.getElementById('auth-mode-link')!;
+  const modePassword = document.getElementById('auth-mode-password')!;
   const emailForm = document.getElementById('auth-email-form') as HTMLFormElement;
   const emailInput = document.getElementById('auth-email-input') as HTMLInputElement;
   const sentMsg = document.getElementById('auth-sent')!;
   const cancelBtn = document.getElementById('auth-cancel')!;
+  const usePasswordBtn = document.getElementById('auth-use-password')!;
+  const useLinkBtn = document.getElementById('auth-use-link')!;
+  const passwordForm = document.getElementById('auth-password-form') as HTMLFormElement;
+  const passwordEmailInput = document.getElementById('auth-password-email-input') as HTMLInputElement;
+  const passwordInput = document.getElementById('auth-password-input') as HTMLInputElement;
+
+  function resetForms() {
+    modeLink.hidden = false;
+    modePassword.hidden = true;
+    emailForm.hidden = false;
+    emailForm.reset();
+    sentMsg.hidden = true;
+    (emailForm.querySelector('button') as HTMLButtonElement).disabled = false;
+    passwordForm.reset();
+    (passwordForm.querySelector('button') as HTMLButtonElement).disabled = false;
+  }
 
   function render(session: import('@supabase/supabase-js').Session | null) {
     if (session?.user?.email) {
@@ -58,10 +90,7 @@
       signedIn.hidden = false;
       emailLink.textContent = session.user.email;
       form.hidden = true;
-      emailForm.hidden = false;
-      emailForm.reset();
-      sentMsg.hidden = true;
-      (emailForm.querySelector('button') as HTMLButtonElement).disabled = false;
+      resetForms();
     } else {
       trigger.hidden = false;
       signedIn.hidden = true;
@@ -95,6 +124,32 @@
     sentMsg.hidden = false;
     emailForm.hidden = true;
   });
+
+  usePasswordBtn.addEventListener('click', () => {
+    modeLink.hidden = true;
+    modePassword.hidden = false;
+  });
+  useLinkBtn.addEventListener('click', () => {
+    modePassword.hidden = true;
+    modeLink.hidden = false;
+  });
+  passwordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = passwordEmailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) return;
+    const submitBtn = passwordForm.querySelector('button')!;
+    submitBtn.disabled = true;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    submitBtn.disabled = false;
+    if (error) {
+      console.error('Password sign-in failed', error);
+      alert(`Could not sign in: ${error.message}`);
+      return;
+    }
+    // A successful sign-in fires onAuthStateChange, which calls render().
+  });
+
   signOutBtn.addEventListener('click', async () => {
     await supabase.auth.signOut();
     render(null);

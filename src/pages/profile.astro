@@ -20,9 +20,25 @@ const recipeIndex = recipes.map((r) => ({
 
     <div id="profile-signed-in" hidden>
       <section>
+        <h2>Account access</h2>
+        <p class="muted">Set a password so you can sign in directly next time, without waiting for an email link. Your browser can offer to remember it for you.</p>
+        <form id="password-form">
+          <label for="username-input">Display name</label>
+          <input type="text" id="username-input" autocomplete="username" placeholder="What should we call you?" />
+          <label for="new-password-input">New password</label>
+          <input type="password" id="new-password-input" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" />
+          <label for="confirm-password-input">Confirm password</label>
+          <input type="password" id="confirm-password-input" autocomplete="new-password" placeholder="Type it again" />
+          <button type="submit" class="btn">Save</button>
+          <p class="muted" id="password-status" hidden></p>
+        </form>
+      </section>
+
+      <section>
         <h2>Your ratings</h2>
         <ul class="plain-list" id="ratings-list"></ul>
         <p class="muted" id="ratings-empty" hidden>You haven't rated any recipes yet — find one on the <a href="/recipes/">recipes page</a> and give it a try!</p>
+        <p><a href="/history/">View your full recipe history →</a></p>
       </section>
 
       <section>
@@ -52,6 +68,10 @@ const recipeIndex = recipes.map((r) => ({
   .plain-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
   .plain-list li { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
   #generate-section { margin-top: 1rem; }
+  #password-form { display: grid; gap: 0.4rem; max-width: 320px; }
+  #password-form label { font-weight: 600; margin-top: 0.4rem; }
+  #password-form input { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; }
+  #password-form button { margin-top: 0.5rem; justify-self: start; }
 </style>
 
 <script>
@@ -73,6 +93,11 @@ const recipeIndex = recipes.map((r) => ({
   const generateStatus = $('generate-status');
   const generatedList = $('generated-list');
   const generatedEmpty = $('generated-empty');
+  const passwordForm = $<HTMLFormElement>('password-form');
+  const usernameInput = $<HTMLInputElement>('username-input');
+  const newPasswordInput = $<HTMLInputElement>('new-password-input');
+  const confirmPasswordInput = $<HTMLInputElement>('confirm-password-input');
+  const passwordStatus = $('password-status');
 
   async function load() {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -84,6 +109,7 @@ const recipeIndex = recipes.map((r) => ({
     }
     signedOut.hidden = true;
     signedIn.hidden = false;
+    usernameInput.value = user.user_metadata?.username ?? '';
 
     const { data: ratings } = await supabase
       .from('ratings')
@@ -169,6 +195,35 @@ const recipeIndex = recipes.map((r) => ({
     }
     generatedEmpty.hidden = (generated?.length ?? 0) > 0;
   }
+
+  passwordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = usernameInput.value.trim();
+    const password = newPasswordInput.value;
+    const confirm = confirmPasswordInput.value;
+    passwordStatus.hidden = false;
+    if (password && password !== confirm) {
+      passwordStatus.textContent = 'Passwords do not match.';
+      return;
+    }
+    if (password && password.length < 8) {
+      passwordStatus.textContent = 'Password must be at least 8 characters.';
+      return;
+    }
+    const updates: { password?: string; data: { username: string } } = { data: { username } };
+    if (password) updates.password = password;
+    const submitBtn = passwordForm.querySelector('button')!;
+    submitBtn.disabled = true;
+    const { error } = await supabase.auth.updateUser(updates);
+    submitBtn.disabled = false;
+    if (error) {
+      passwordStatus.textContent = `Could not save: ${error.message}`;
+      return;
+    }
+    passwordStatus.textContent = 'Saved!';
+    newPasswordInput.value = '';
+    confirmPasswordInput.value = '';
+  });
 
   generateBtn.addEventListener('click', async () => {
     const { data } = await supabase.auth.getSession();

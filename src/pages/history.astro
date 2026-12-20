@@ -1,0 +1,101 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRecipes } from '../lib/recipes';
+
+const recipes = await getRecipes();
+const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
+---
+
+<Base title="Recipe history" description="Every recipe you've tried, when you tried it, how you rated it, and your notes.">
+  <div class="narrow">
+    <h1>Recipe history</h1>
+    <p class="muted" id="history-signed-out">Sign in above to see the recipes you've tried.</p>
+
+    <ul class="history-list" id="history-list" hidden></ul>
+    <p class="muted" id="history-empty" hidden>
+      You haven't rated any recipes yet — find one on the <a href="/recipes/">recipes page</a> and give it a try!
+    </p>
+  </div>
+</Base>
+
+<script is:inline type="application/json" id="recipe-index" set:html={JSON.stringify(recipeIndex)} />
+
+<style>
+  .history-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  .history-item { padding: 1rem 1.25rem; }
+  .history-item h2 { margin: 0 0 0.15rem; font-size: 1.15rem; }
+  .history-item .tried-on { margin: 0 0 0.5rem; }
+  .history-stars { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+  .history-stars span { white-space: nowrap; }
+  .history-star { color: var(--border); }
+  .history-star.filled { color: var(--accent); }
+  .history-notes { margin: 0.5rem 0 0; white-space: pre-wrap; }
+</style>
+
+<script>
+  import { supabase } from '../lib/supabase-client';
+  const recipeIndex: { id: string; title: string }[] = JSON.parse(document.getElementById('recipe-index')!.textContent!);
+  const byId = new Map(recipeIndex.map((r) => [r.id, r]));
+
+  const signedOut = document.getElementById('history-signed-out')!;
+  const list = document.getElementById('history-list')!;
+  const empty = document.getElementById('history-empty')!;
+
+  function starString(value: number) {
+    return Array.from({ length: 5 }, (_, i) => `<span class="history-star${i < value ? ' filled' : ''}">★</span>`).join('');
+  }
+
+  function formatDate(iso: string) {
+    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  async function load() {
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (!user) {
+      signedOut.hidden = false;
+      list.hidden = true;
+      empty.hidden = true;
+      return;
+    }
+    signedOut.hidden = true;
+
+    const [{ data: ratings }, { data: notes }] = await Promise.all([
+      supabase.from('ratings').select('recipe_id, taste, ease, overall, created_at').eq('user_id', user.id).order('created_at', { ascending: false }),
+      supabase.from('rating_notes').select('recipe_id, notes').eq('user_id', user.id),
+    ]);
+
+    const noteById = new Map((notes ?? []).map((n) => [n.recipe_id, n.notes]));
+
+    if (!ratings || ratings.length === 0) {
+      list.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    list.hidden = false;
+    list.replaceChildren();
+
+    for (const r of ratings) {
+      const li = document.createElement('li');
+      li.className = 'history-item card';
+      const title = byId.get(r.recipe_id)?.title ?? r.recipe_id;
+      const note = (noteById.get(r.recipe_id) ?? '').trim();
+      li.innerHTML = `
+        <h2><a href="/recipes/${r.recipe_id}/">${title}</a></h2>
+        <p class="muted tried-on">Tried ${formatDate(r.created_at)}</p>
+        <div class="history-stars">
+          <span>Taste ${starString(r.taste)}</span>
+          <span>Ease ${starString(r.ease)}</span>
+          <span>Overall ${starString(r.overall)}</span>
+        </div>
+        ${note ? `<p class="history-notes"></p>` : ''}
+      `;
+      if (note) li.querySelector('.history-notes')!.textContent = note;
+      list.append(li);
+    }
+  }
+
+  load();
+  supabase.auth.onAuthStateChange(() => load());
+</script>

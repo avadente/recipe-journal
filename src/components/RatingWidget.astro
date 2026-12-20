@@ -26,6 +26,8 @@ const { recipeId } = Astro.props;
       <span>Overall experience</span>
       <div class="stars" data-field="overall"></div>
     </div>
+    <label for="rating-notes-input">Notes <span class="muted">(just for you)</span></label>
+    <textarea id="rating-notes-input" rows="3" placeholder="What did you change, would you make it again, anything to remember next time?"></textarea>
     <button type="submit" class="btn">Save rating</button>
     <p class="muted" id="rating-saved" hidden>Saved — thanks for rating it!</p>
   </form>
@@ -35,8 +37,11 @@ const { recipeId } = Astro.props;
   .rating-widget { padding: 1.25rem; margin-top: 2rem; }
   .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.6rem; }
   .stars { display: flex; gap: 0.15rem; }
-  .star { font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; }
+  .star { font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
   .star.filled { color: var(--accent); }
+  .star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  #rating-form label { display: block; margin-top: 1rem; font-weight: 600; }
+  #rating-notes-input { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.4rem; resize: vertical; }
   #rating-form button { margin-top: 0.75rem; }
 </style>
 
@@ -48,6 +53,7 @@ const { recipeId } = Astro.props;
   const signedOutEl = document.getElementById('rating-signed-out')!;
   const form = document.getElementById('rating-form') as HTMLFormElement;
   const savedMsg = document.getElementById('rating-saved')!;
+  const notesInput = document.getElementById('rating-notes-input') as HTMLTextAreaElement;
 
   const FIELDS = ['taste', 'ease', 'overall'] as const;
   type Field = (typeof FIELDS)[number];
@@ -95,6 +101,8 @@ const { recipeId } = Astro.props;
       values.overall = data.overall;
       FIELDS.forEach(renderStars);
     }
+    const { data: noteRow } = await supabase.from('rating_notes').select('notes').eq('recipe_id', recipeId).eq('user_id', userId).maybeSingle();
+    notesInput.value = noteRow?.notes ?? '';
   }
 
   async function init() {
@@ -128,10 +136,20 @@ const { recipeId } = Astro.props;
       { user_id: user.id, recipe_id: recipeId, taste: values.taste, ease: values.ease, overall: values.overall, updated_at: new Date().toISOString() },
       { onConflict: 'user_id,recipe_id' },
     );
-    submitBtn.disabled = false;
     if (error) {
+      submitBtn.disabled = false;
       console.error('Saving rating failed', error);
       alert(`Could not save your rating: ${error.message}`);
+      return;
+    }
+    const { error: notesError } = await supabase.from('rating_notes').upsert(
+      { user_id: user.id, recipe_id: recipeId, notes: notesInput.value.trim(), updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,recipe_id' },
+    );
+    submitBtn.disabled = false;
+    if (notesError) {
+      console.error('Saving notes failed', notesError);
+      alert(`Could not save your notes: ${notesError.message}`);
       return;
     }
     savedMsg.hidden = false;

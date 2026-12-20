@@ -26,6 +26,26 @@ create policy "users manage their own ratings"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- Personal notes on a tried recipe. Kept out of `ratings` (which is publicly
+-- readable for the aggregate star display) since notes are private — only
+-- the author can read or write their own.
+create table if not exists public.rating_notes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  recipe_id text not null,
+  notes text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (user_id, recipe_id)
+);
+
+alter table public.rating_notes enable row level security;
+
+drop policy if exists "users manage their own notes" on public.rating_notes;
+create policy "users manage their own notes"
+  on public.rating_notes for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 -- Bot-generated recipes, private to the user they were made for, gated by
 -- Ava's review before the user themselves can see them.
 create table if not exists public.generated_recipes (
