@@ -24,7 +24,7 @@
       <p class="muted" id="auth-signup-sent" hidden>Check your email to confirm your account!</p>
       <button type="button" class="link-btn" id="auth-signup-use-signin">Already have an account? Sign in</button>
     </div>
-    <div id="auth-mode-link">
+    <div id="auth-mode-link" hidden>
       <p class="muted" id="auth-step-email">Enter your email and we'll send you a sign-in link — no password needed.</p>
       <form id="auth-email-form">
         <input type="email" id="auth-email-input" placeholder="you@example.com" required autocomplete="email" />
@@ -33,7 +33,7 @@
       <p class="muted" id="auth-sent" hidden>Check your email for a sign-in link!</p>
       <button type="button" class="link-btn" id="auth-use-password">Have a password? Sign in with it</button>
     </div>
-    <div id="auth-mode-password" hidden>
+    <div id="auth-mode-password">
       <p class="muted">Sign in with your email and password.</p>
       <form id="auth-password-form">
         <input type="email" id="auth-password-email-input" placeholder="you@example.com" required autocomplete="email" />
@@ -108,7 +108,7 @@
   }
 
   function resetForms() {
-    showMode('link');
+    showMode('password');
     emailForm.hidden = false;
     emailForm.reset();
     sentMsg.hidden = true;
@@ -147,11 +147,11 @@
     triggers.hidden = true;
   });
   triggerSignin.addEventListener('click', () => {
-    showMode('link');
+    showMode('password');
     form.hidden = false;
     triggers.hidden = true;
   });
-  signupUseSigninBtn.addEventListener('click', () => showMode('link'));
+  signupUseSigninBtn.addEventListener('click', () => showMode('password'));
   cancelBtn.addEventListener('click', () => {
     form.hidden = true;
     supabase.auth.getSession().then(({ data }) => render(data.session));
