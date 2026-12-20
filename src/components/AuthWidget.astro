@@ -6,7 +6,7 @@
 <div class="auth-widget" id="auth-widget">
   <button type="button" class="auth-trigger" id="auth-trigger" hidden>Sign in</button>
   <div class="auth-signed-in" id="auth-signed-in" hidden>
-    <a href="/profile/" class="auth-email" id="auth-email"></a>
+    <a href="/profile/" class="auth-email" id="auth-email">My profile</a>
     <button type="button" class="link-btn" id="auth-sign-out">Sign out</button>
   </div>
   <div class="auth-form card" id="auth-form" hidden>
@@ -26,6 +26,8 @@
         <input type="password" id="auth-password-input" placeholder="Password" required autocomplete="current-password" />
         <button type="submit" class="btn">Sign in</button>
       </form>
+      <button type="button" class="link-btn" id="auth-forgot-password">Forgot password?</button>
+      <p class="muted" id="auth-reset-sent" hidden>Check your email for a password reset link!</p>
       <button type="button" class="link-btn" id="auth-use-link">Email me a sign-in link instead</button>
     </div>
     <button type="button" class="link-btn" id="auth-cancel">Cancel</button>
@@ -46,7 +48,7 @@
   .auth-form form { display: flex; gap: 0.5rem; }
   .auth-form input { flex: 1; }
   #auth-password-form { flex-direction: column; }
-  #auth-use-password, #auth-use-link { display: block; margin-top: 0.6rem; }
+  #auth-use-password, #auth-use-link, #auth-forgot-password { display: block; margin-top: 0.6rem; }
   /* .auth-form/.auth-signed-in set their own `display`, which otherwise beats
      the browser's default `[hidden] { display: none }` rule (author styles
      always win over user-agent styles) — reassert it here so toggling the
@@ -72,6 +74,8 @@
   const passwordForm = document.getElementById('auth-password-form') as HTMLFormElement;
   const passwordEmailInput = document.getElementById('auth-password-email-input') as HTMLInputElement;
   const passwordInput = document.getElementById('auth-password-input') as HTMLInputElement;
+  const forgotPasswordBtn = document.getElementById('auth-forgot-password')!;
+  const resetSentMsg = document.getElementById('auth-reset-sent')!;
 
   function resetForms() {
     modeLink.hidden = false;
@@ -82,13 +86,14 @@
     (emailForm.querySelector('button') as HTMLButtonElement).disabled = false;
     passwordForm.reset();
     (passwordForm.querySelector('button') as HTMLButtonElement).disabled = false;
+    resetSentMsg.hidden = true;
   }
 
   function render(session: import('@supabase/supabase-js').Session | null) {
     if (session?.user?.email) {
       trigger.hidden = true;
       signedIn.hidden = false;
-      emailLink.textContent = session.user.email;
+      emailLink.title = session.user.email ?? '';
       form.hidden = true;
       resetForms();
     } else {
@@ -151,6 +156,23 @@
       return;
     }
     // A successful sign-in fires onAuthStateChange, which calls render().
+  });
+
+  forgotPasswordBtn.addEventListener('click', async () => {
+    const email = passwordEmailInput.value.trim();
+    if (!email) {
+      alert('Enter your email above first, then click "Forgot password?" again.');
+      return;
+    }
+    forgotPasswordBtn.setAttribute('disabled', 'true');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/profile/` });
+    forgotPasswordBtn.removeAttribute('disabled');
+    if (error) {
+      console.error('Sending password reset failed', error);
+      alert(`Could not send a reset link: ${error.message}`);
+      return;
+    }
+    resetSentMsg.hidden = false;
   });
 
   signOutBtn.addEventListener('click', async () => {

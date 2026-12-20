@@ -21,6 +21,7 @@ const recipeIndex = recipes.map((r) => ({
     <div id="profile-signed-in" hidden>
       <section>
         <h2>Account access</h2>
+        <p class="muted" id="recovery-banner" hidden><strong>Resetting your password?</strong> Set a new one below and you're done.</p>
         <p class="muted">Set a password so you can sign in directly next time, without waiting for an email link. Your browser can offer to remember it for you.</p>
         <form id="password-form">
           <label for="username-input">Display name</label>
@@ -83,6 +84,7 @@ const recipeIndex = recipes.map((r) => ({
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const signedOut = $('profile-signed-out');
   const signedIn = $('profile-signed-in');
+  const recoveryBanner = $('recovery-banner');
   const ratingsList = $('ratings-list');
   const ratingsEmpty = $('ratings-empty');
   const recExplainer = $('rec-explainer');
@@ -241,5 +243,8 @@ const recipeIndex = recipes.map((r) => ({
   // onAuthStateChange always fires once immediately with the current session,
   // so subscribing alone covers the first load too — calling load() directly
   // as well would race a second fetch against this one.
-  supabase.auth.onAuthStateChange(() => load());
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'PASSWORD_RECOVERY') recoveryBanner.hidden = false;
+    load();
+  });
 </script>
