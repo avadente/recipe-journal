@@ -4,12 +4,26 @@
 ---
 
 <div class="auth-widget" id="auth-widget">
-  <button type="button" class="auth-trigger" id="auth-trigger" hidden>Sign in</button>
+  <div class="auth-triggers" id="auth-triggers" hidden>
+    <button type="button" class="auth-trigger" id="auth-trigger-signup">Sign up</button>
+    <button type="button" class="auth-trigger" id="auth-trigger-signin">Sign in</button>
+  </div>
   <div class="auth-signed-in" id="auth-signed-in" hidden>
     <a href="/profile/" class="auth-email" id="auth-email">My profile</a>
     <button type="button" class="link-btn" id="auth-sign-out">Sign out</button>
   </div>
   <div class="auth-form card" id="auth-form" hidden>
+    <div id="auth-mode-signup" hidden>
+      <p class="muted">Create an account with an email and password.</p>
+      <form id="auth-signup-form">
+        <input type="email" id="auth-signup-email-input" placeholder="you@example.com" required autocomplete="email" />
+        <input type="password" id="auth-signup-password-input" placeholder="Password" required minlength="8" autocomplete="new-password" />
+        <input type="password" id="auth-signup-confirm-input" placeholder="Confirm password" required autocomplete="new-password" />
+        <button type="submit" class="btn">Sign up</button>
+      </form>
+      <p class="muted" id="auth-signup-sent" hidden>Check your email to confirm your account!</p>
+      <button type="button" class="link-btn" id="auth-signup-use-signin">Already have an account? Sign in</button>
+    </div>
     <div id="auth-mode-link">
       <p class="muted" id="auth-step-email">Enter your email and we'll send you a sign-in link — no password needed.</p>
       <form id="auth-email-form">
@@ -36,6 +50,7 @@
 
 <style>
   .auth-widget { position: relative; }
+  .auth-triggers { display: flex; gap: 1rem; }
   .auth-trigger { font: inherit; font-weight: 600; background: none; border: 0; color: var(--muted); cursor: pointer; min-height: 44px; }
   .auth-trigger:hover { color: var(--text); }
   .auth-signed-in { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
@@ -47,22 +62,25 @@
   }
   .auth-form form { display: flex; gap: 0.5rem; }
   .auth-form input { flex: 1; }
-  #auth-password-form { flex-direction: column; }
-  #auth-use-password, #auth-use-link, #auth-forgot-password { display: block; margin-top: 0.6rem; }
-  /* .auth-form/.auth-signed-in set their own `display`, which otherwise beats
-     the browser's default `[hidden] { display: none }` rule (author styles
-     always win over user-agent styles) — reassert it here so toggling the
-     `hidden` property actually hides them. */
-  .auth-form[hidden], .auth-signed-in[hidden] { display: none; }
+  #auth-password-form, #auth-signup-form { flex-direction: column; }
+  #auth-use-password, #auth-use-link, #auth-forgot-password, #auth-signup-use-signin { display: block; margin-top: 0.6rem; }
+  /* .auth-form/.auth-signed-in/.auth-triggers set their own `display`, which
+     otherwise beats the browser's default `[hidden] { display: none }` rule
+     (author styles always win over user-agent styles) — reassert it here so
+     toggling the `hidden` property actually hides them. */
+  .auth-form[hidden], .auth-signed-in[hidden], .auth-triggers[hidden] { display: none; }
 </style>
 
 <script>
   import { supabase } from '../lib/supabase-client';
-  const trigger = document.getElementById('auth-trigger') as HTMLButtonElement;
+  const triggers = document.getElementById('auth-triggers')!;
+  const triggerSignup = document.getElementById('auth-trigger-signup') as HTMLButtonElement;
+  const triggerSignin = document.getElementById('auth-trigger-signin') as HTMLButtonElement;
   const signedIn = document.getElementById('auth-signed-in')!;
   const emailLink = document.getElementById('auth-email') as HTMLAnchorElement;
   const signOutBtn = document.getElementById('auth-sign-out')!;
   const form = document.getElementById('auth-form')!;
+  const modeSignup = document.getElementById('auth-mode-signup')!;
   const modeLink = document.getElementById('auth-mode-link')!;
   const modePassword = document.getElementById('auth-mode-password')!;
   const emailForm = document.getElementById('auth-email-form') as HTMLFormElement;
@@ -76,10 +94,21 @@
   const passwordInput = document.getElementById('auth-password-input') as HTMLInputElement;
   const forgotPasswordBtn = document.getElementById('auth-forgot-password')!;
   const resetSentMsg = document.getElementById('auth-reset-sent')!;
+  const signupForm = document.getElementById('auth-signup-form') as HTMLFormElement;
+  const signupEmailInput = document.getElementById('auth-signup-email-input') as HTMLInputElement;
+  const signupPasswordInput = document.getElementById('auth-signup-password-input') as HTMLInputElement;
+  const signupConfirmInput = document.getElementById('auth-signup-confirm-input') as HTMLInputElement;
+  const signupSentMsg = document.getElementById('auth-signup-sent')!;
+  const signupUseSigninBtn = document.getElementById('auth-signup-use-signin')!;
+
+  function showMode(mode: 'signup' | 'link' | 'password') {
+    modeSignup.hidden = mode !== 'signup';
+    modeLink.hidden = mode !== 'link';
+    modePassword.hidden = mode !== 'password';
+  }
 
   function resetForms() {
-    modeLink.hidden = false;
-    modePassword.hidden = true;
+    showMode('link');
     emailForm.hidden = false;
     emailForm.reset();
     sentMsg.hidden = true;
@@ -87,17 +116,21 @@
     passwordForm.reset();
     (passwordForm.querySelector('button') as HTMLButtonElement).disabled = false;
     resetSentMsg.hidden = true;
+    signupForm.reset();
+    signupForm.hidden = false;
+    signupSentMsg.hidden = true;
+    (signupForm.querySelector('button') as HTMLButtonElement).disabled = false;
   }
 
   function render(session: import('@supabase/supabase-js').Session | null) {
     if (session?.user?.email) {
-      trigger.hidden = true;
+      triggers.hidden = true;
       signedIn.hidden = false;
       emailLink.title = session.user.email ?? '';
       form.hidden = true;
       resetForms();
     } else {
-      trigger.hidden = false;
+      triggers.hidden = false;
       signedIn.hidden = true;
     }
   }
@@ -108,10 +141,17 @@
   // against this one.
   supabase.auth.onAuthStateChange((_event, session) => render(session));
 
-  trigger.addEventListener('click', () => {
+  triggerSignup.addEventListener('click', () => {
+    showMode('signup');
     form.hidden = false;
-    trigger.hidden = true;
+    triggers.hidden = true;
   });
+  triggerSignin.addEventListener('click', () => {
+    showMode('link');
+    form.hidden = false;
+    triggers.hidden = true;
+  });
+  signupUseSigninBtn.addEventListener('click', () => showMode('link'));
   cancelBtn.addEventListener('click', () => {
     form.hidden = true;
     supabase.auth.getSession().then(({ data }) => render(data.session));
@@ -133,14 +173,8 @@
     emailForm.hidden = true;
   });
 
-  usePasswordBtn.addEventListener('click', () => {
-    modeLink.hidden = true;
-    modePassword.hidden = false;
-  });
-  useLinkBtn.addEventListener('click', () => {
-    modePassword.hidden = true;
-    modeLink.hidden = false;
-  });
+  usePasswordBtn.addEventListener('click', () => showMode('password'));
+  useLinkBtn.addEventListener('click', () => showMode('link'));
   passwordForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     const email = passwordEmailInput.value.trim();
@@ -173,6 +207,34 @@
       return;
     }
     resetSentMsg.hidden = false;
+  });
+
+  signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = signupEmailInput.value.trim();
+    const password = signupPasswordInput.value;
+    const confirm = signupConfirmInput.value;
+    if (!email || !password) return;
+    if (password !== confirm) {
+      alert('Passwords do not match.');
+      return;
+    }
+    const submitBtn = signupForm.querySelector('button')!;
+    submitBtn.disabled = true;
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${location.origin}/profile/` } });
+    submitBtn.disabled = false;
+    if (error) {
+      console.error('Sign up failed', error);
+      alert(`Could not sign up: ${error.message}`);
+      return;
+    }
+    if (data.session) {
+      // Email confirmation is off (or already satisfied) — onAuthStateChange
+      // picks up the new session and calls render() automatically.
+      return;
+    }
+    signupSentMsg.hidden = false;
+    signupForm.hidden = true;
   });
 
   signOutBtn.addEventListener('click', async () => {

@@ -43,7 +43,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;600&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -83,11 +83,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
 <style>
   .site-header { border-bottom: 1px solid var(--border); background: var(--surface); padding-top: env(safe-area-inset-top); }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
-  /* Fraunces is a variable font with a wide optical-size range (9-144); letting
-     the browser auto-interpolate at this size can land on the more ornate
-     "display" letterforms (a swashy J in particular). Pinning a calmer, fixed
-     text-range opsz and disabling the "wonky" alternates keeps it readable. */
-  .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--text); text-decoration: none; font-optical-sizing: none; font-variation-settings: 'opsz' 18, 'WONK' 0; }
+  .brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--text); text-decoration: none; }
   nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
   nav a { color: var(--muted); text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
   nav a:hover, nav a[aria-current='page'] { color: var(--text); text-decoration: underline 2px var(--accent); text-underline-offset: 6px; }
