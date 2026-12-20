@@ -67,7 +67,10 @@ const recipeIndex = recipes.map((r) => ({
 
 <style>
   .plain-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
-  .plain-list li { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+  /* :global() required: these <li>s are created via document.createElement
+     in the client script, so they never receive Astro's scoping attribute —
+     a plain scoped selector silently never matches them. */
+  :global(.plain-list li) { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
   #generate-section { margin-top: 1rem; }
   #password-form { display: grid; gap: 0.4rem; max-width: 320px; }
   #password-form label { font-weight: 600; margin-top: 0.4rem; }

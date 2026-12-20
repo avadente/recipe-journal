@@ -54,7 +54,11 @@
   .auth-trigger { font: inherit; font-weight: 600; background: none; border: 0; color: var(--muted); cursor: pointer; min-height: 44px; }
   .auth-trigger:hover { color: var(--text); }
   .auth-signed-in { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
-  .auth-email { font-weight: 600; text-decoration: none; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Explicit color (not inherited): this is a child component, so Base.astro's
+     `nav a { color: var(--muted) }` can't reach it — Astro's style-scoping
+     attribute doesn't cross component boundaries. */
+  .auth-email { font-weight: 600; text-decoration: none; color: var(--muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auth-email:hover { color: var(--text); }
   .link-btn { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
   .auth-form {
     position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 10;

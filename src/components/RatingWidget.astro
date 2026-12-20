@@ -48,9 +48,16 @@ const { recipeId } = Astro.props;
   .tape.br { bottom: -11px; right: 18px; background: var(--teal); transform: rotate(-6deg); }
   .rating-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin-block: 0.6rem; }
   .stars { display: flex; gap: 0.15rem; }
-  .star { font-size: 1.75rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
-  .star.filled { color: #f0a202; }
-  .star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  /* Emoji carry their own color, so filled/unfilled is shown via grayscale +
+     opacity instead of the `color` trick the ★/☆ glyphs used.
+     :global() is required here: these buttons are created at runtime via
+     document.createElement in the client script, so they never receive
+     Astro's scoping attribute — a plain scoped selector would silently
+     never match them. (This was true of the old ★/☆ color rules too; it
+     just didn't show, because the glyph itself also changed shape.) */
+  :global(.star) { font-size: 1.75rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; min-width: 44px; min-height: 44px; filter: grayscale(1); opacity: 0.4; transition: filter 0.1s, opacity 0.1s; }
+  :global(.star.filled) { filter: none; opacity: 1; }
+  :global(.star:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   #rating-form label { display: block; margin-top: 1rem; font-weight: 600; }
   #rating-notes-input { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.4rem; resize: vertical; }
   #rating-form button { margin-top: 0.75rem; }
@@ -82,7 +89,7 @@ const { recipeId } = Astro.props;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'star';
-      btn.textContent = '☆';
+      btn.textContent = '🧁';
       btn.setAttribute('aria-label', `${field}: ${i} of 5`);
       btn.addEventListener('click', () => {
         userHasEdited = true;
@@ -95,9 +102,7 @@ const { recipeId } = Astro.props;
   function renderStars(field: Field) {
     const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
     container.querySelectorAll('.star').forEach((el, i) => {
-      const isFilled = i < values[field];
-      el.classList.toggle('filled', isFilled);
-      el.textContent = isFilled ? '★' : '☆';
+      el.classList.toggle('filled', i < values[field]);
     });
   }
   FIELDS.forEach(buildStars);

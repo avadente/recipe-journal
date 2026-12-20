@@ -12,11 +12,14 @@ import Base from '../../layouts/Base.astro';
 
 <style>
   .pending-list { list-style: none; padding: 0; display: grid; gap: 1.25rem; }
-  .pending-item { padding: 1.25rem; }
-  .pending-item h3 { margin: 0 0 0.25rem; }
-  .pending-item .meta { font-size: 0.85rem; margin: 0.5rem 0; }
-  .pending-item ul { margin: 0.5rem 0; padding-left: 1.2rem; }
-  .pending-actions { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+  /* :global() required: these items are built via document.createElement /
+     innerHTML in the client script, so they never receive Astro's scoping
+     attribute — a plain scoped selector silently never matches them. */
+  :global(.pending-item) { padding: 1.25rem; }
+  :global(.pending-item h3) { margin: 0 0 0.25rem; }
+  :global(.pending-item .meta) { font-size: 0.85rem; margin: 0.5rem 0; }
+  :global(.pending-item ul) { margin: 0.5rem 0; padding-left: 1.2rem; }
+  :global(.pending-actions) { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
 </style>
 
 <script>

@@ -27,8 +27,12 @@ const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
   .history-item .tried-on { margin: 0 0 0.5rem; }
   .history-stars { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
   .history-stars span { white-space: nowrap; }
-  .history-star { color: var(--border); }
-  .history-star.filled { color: #f0a202; }
+  /* :global() required: these spans are built via innerHTML in the client
+     script, so they never receive Astro's scoping attribute — currently
+     masked by the fact that the glyph itself also swaps (★ vs ☆), but the
+     color rule was silently never applying without this. */
+  :global(.history-star) { color: var(--border); }
+  :global(.history-star.filled) { color: #f0a202; }
   .history-notes { margin: 0.5rem 0 0; white-space: pre-wrap; }
 </style>
 
