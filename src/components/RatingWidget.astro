@@ -37,8 +37,8 @@ const { recipeId } = Astro.props;
   .rating-widget { padding: 1.25rem; margin-top: 2rem; }
   .rating-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin-block: 0.6rem; }
   .stars { display: flex; gap: 0.15rem; }
-  .star { font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
-  .star.filled { color: var(--accent); }
+  .star { font-size: 1.75rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
+  .star.filled { color: #f0a202; }
   .star:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
   #rating-form label { display: block; margin-top: 1rem; font-weight: 600; }
   #rating-notes-input { width: 100%; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.6rem 0.8rem; margin-top: 0.4rem; resize: vertical; }
@@ -58,6 +58,11 @@ const { recipeId } = Astro.props;
   const FIELDS = ['taste', 'ease', 'overall'] as const;
   type Field = (typeof FIELDS)[number];
   const values: Record<Field, number> = { taste: 0, ease: 0, overall: 0 };
+  // Once the user clicks a star, a still-in-flight (or later-triggered) load of
+  // their previously-saved rating must not overwrite that unsaved click — so we
+  // simply refuse to apply any DB-sourced value after editing starts, rather
+  // than trying to win a timing race against the load.
+  let userHasEdited = false;
 
   function buildStars(field: Field) {
     const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
@@ -66,9 +71,10 @@ const { recipeId } = Astro.props;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'star';
-      btn.textContent = '★';
+      btn.textContent = '☆';
       btn.setAttribute('aria-label', `${field}: ${i} of 5`);
       btn.addEventListener('click', () => {
+        userHasEdited = true;
         values[field] = i;
         renderStars(field);
       });
@@ -77,7 +83,11 @@ const { recipeId } = Astro.props;
   }
   function renderStars(field: Field) {
     const container = form.querySelector<HTMLElement>(`.stars[data-field="${field}"]`)!;
-    container.querySelectorAll('.star').forEach((el, i) => el.classList.toggle('filled', i < values[field]));
+    container.querySelectorAll('.star').forEach((el, i) => {
+      const isFilled = i < values[field];
+      el.classList.toggle('filled', isFilled);
+      el.textContent = isFilled ? '★' : '☆';
+    });
   }
   FIELDS.forEach(buildStars);
 
@@ -95,6 +105,7 @@ const { recipeId } = Astro.props;
 
   async function loadOwnRating(userId: string) {
     const { data } = await supabase.from('ratings').select('taste,ease,overall').eq('recipe_id', recipeId).eq('user_id', userId).maybeSingle();
+    if (userHasEdited) return; // the user started editing while this was in flight — don't clobber it
     if (data) {
       values.taste = data.taste;
       values.ease = data.ease;
@@ -102,6 +113,7 @@ const { recipeId } = Astro.props;
       FIELDS.forEach(renderStars);
     }
     const { data: noteRow } = await supabase.from('rating_notes').select('notes').eq('recipe_id', recipeId).eq('user_id', userId).maybeSingle();
+    if (userHasEdited) return;
     notesInput.value = noteRow?.notes ?? '';
   }
 
@@ -124,6 +136,10 @@ const { recipeId } = Astro.props;
   // directly too would race a second loadOwnRating() against this one and
   // could stomp an in-progress, unsaved star click with the stale DB value.
   supabase.auth.onAuthStateChange(() => init());
+
+  notesInput.addEventListener('input', () => {
+    userHasEdited = true;
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();

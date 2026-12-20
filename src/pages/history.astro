@@ -28,7 +28,7 @@ const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
   .history-stars { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
   .history-stars span { white-space: nowrap; }
   .history-star { color: var(--border); }
-  .history-star.filled { color: var(--accent); }
+  .history-star.filled { color: #f0a202; }
   .history-notes { margin: 0.5rem 0 0; white-space: pre-wrap; }
 </style>
 
@@ -42,7 +42,7 @@ const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
   const empty = document.getElementById('history-empty')!;
 
   function starString(value: number) {
-    return Array.from({ length: 5 }, (_, i) => `<span class="history-star${i < value ? ' filled' : ''}">★</span>`).join('');
+    return Array.from({ length: 5 }, (_, i) => `<span class="history-star${i < value ? ' filled' : ''}">${i < value ? '★' : '☆'}</span>`).join('');
   }
 
   function formatDate(iso: string) {
