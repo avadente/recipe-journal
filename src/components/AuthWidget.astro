@@ -97,7 +97,10 @@
     }
   }
 
-  supabase.auth.getSession().then(({ data }) => render(data.session));
+  // onAuthStateChange always fires once immediately with the current session
+  // (event INITIAL_SESSION), so this alone covers the first render too —
+  // calling getSession() directly as well would race a second render() call
+  // against this one.
   supabase.auth.onAuthStateChange((_event, session) => render(session));
 
   trigger.addEventListener('click', () => {

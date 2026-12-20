@@ -93,6 +93,8 @@ import Base from '../../layouts/Base.astro';
     listEl.replaceChildren(...pending.map(renderRecipe));
   }
 
-  load();
+  // onAuthStateChange always fires once immediately with the current session,
+  // so subscribing alone covers the first load too — calling load() directly
+  // as well would race a second fetch against this one.
   supabase.auth.onAuthStateChange(() => load());
 </script>

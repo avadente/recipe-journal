@@ -35,7 +35,7 @@ const { recipeId } = Astro.props;
 
 <style>
   .rating-widget { padding: 1.25rem; margin-top: 2rem; }
-  .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-block: 0.6rem; }
+  .rating-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin-block: 0.6rem; }
   .stars { display: flex; gap: 0.15rem; }
   .star { font-size: 1.5rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
   .star.filled { color: var(--accent); }
@@ -118,7 +118,11 @@ const { recipeId } = Astro.props;
       form.hidden = true;
     }
   }
-  init();
+  // onAuthStateChange always fires once immediately with the current session
+  // (event INITIAL_SESSION) in addition to real changes later, so subscribing
+  // alone covers both the first load and future sign-in/out — calling init()
+  // directly too would race a second loadOwnRating() against this one and
+  // could stomp an in-progress, unsaved star click with the stale DB value.
   supabase.auth.onAuthStateChange(() => init());
 
   form.addEventListener('submit', async (e) => {
