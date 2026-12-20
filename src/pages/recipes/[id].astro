@@ -225,4 +225,9 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .related { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
   .related-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
   .related-list a { font-weight: 600; }
+
+  /* Two-tone striped backdrop for individual recipe pages. */
+  :global(body) {
+    background-image: repeating-linear-gradient(90deg, #d8c3e8 0 40px, #c2a3d9 40px 80px);
+  }
 </style>

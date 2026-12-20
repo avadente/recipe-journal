@@ -10,6 +10,13 @@ const posts = (await getJournal()).slice(0, 3);
 
 <Base>
   <div class="container">
+    <div class="greeting-wrap">
+      <div class="speech-bubble">
+        <p class="script-line">Hi, I'm Ava!</p>
+        <p class="muted">Welcome to my little corner of the kitchen — have a look around.</p>
+      </div>
+    </div>
+
     <section class="hero">
       <h1>Cooking, baking, and learning as I go.</h1>
       <p class="muted lead">
@@ -20,6 +27,14 @@ const posts = (await getJournal()).slice(0, 3);
         <a class="btn btn-ghost" href="/recipes/#finder">What can I make?</a>
       </div>
     </section>
+
+    <ul class="feature-list">
+      <li><span class="feature-dot pink" aria-hidden="true"></span><div><strong>Rate what you make</strong><span class="muted">Taste, ease, and overall — right on the recipe.</span></div></li>
+      <li><span class="feature-dot teal" aria-hidden="true"></span><div><strong>Keep a history</strong><span class="muted">Every recipe you've tried, with notes for next time.</span></div></li>
+      <li><span class="feature-dot blue" aria-hidden="true"></span><div><strong>Ask the kitchen</strong><span class="muted">Tell me what you have, I'll point you to a recipe.</span></div></li>
+    </ul>
+
+    <hr class="dotted-divider" />
 
     <AskBox />
 
@@ -64,4 +79,26 @@ const posts = (await getJournal()).slice(0, 3);
   .posts li { margin-bottom: 1.25rem; }
   .posts a { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; }
   .posts p { margin: 0.25rem 0 0; }
+
+  .greeting-wrap { padding-top: 1.75rem; text-align: center; }
+  .speech-bubble {
+    position: relative; display: inline-block; background: var(--surface); border: 2px solid var(--border);
+    border-radius: 22px; padding: 1.1rem 1.6rem; box-shadow: var(--shadow); max-width: 480px;
+  }
+  .speech-bubble::after {
+    content: ''; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+    width: 0; height: 0; border: 14px solid transparent; border-top-color: var(--surface); border-bottom: 0;
+  }
+  .speech-bubble::before {
+    content: ''; position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%);
+    width: 0; height: 0; border: 16px solid transparent; border-top-color: var(--border); border-bottom: 0;
+  }
+  .script-line { font-family: var(--script); font-weight: 700; font-size: 2rem; color: var(--accent); margin: 0 0 0.3rem; }
+
+  .feature-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; max-width: 420px; }
+  .feature-list li { display: flex; align-items: center; gap: 0.85rem; }
+  .feature-dot { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+  .feature-dot.pink { background: var(--pink); } .feature-dot.teal { background: var(--teal); } .feature-dot.blue { background: var(--blue); }
+  .feature-list strong { display: block; font-family: var(--serif); font-size: 1.02rem; }
+  .feature-list span.muted { font-size: 0.88rem; }
 </style>

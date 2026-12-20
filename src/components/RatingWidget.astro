@@ -6,6 +6,10 @@ const { recipeId } = Astro.props;
 ---
 
 <div class="rating-widget card no-print" id="rating-widget" data-recipe-id={recipeId}>
+  <div class="tape tl" aria-hidden="true"></div>
+  <div class="tape tr" aria-hidden="true"></div>
+  <div class="tape bl" aria-hidden="true"></div>
+  <div class="tape br" aria-hidden="true"></div>
   <h2>Rate this recipe</h2>
   <p class="muted" id="rating-aggregate">Loading ratings…</p>
 
@@ -34,7 +38,14 @@ const { recipeId } = Astro.props;
 </div>
 
 <style>
-  .rating-widget { padding: 1.25rem; margin-top: 2rem; }
+  /* Washi-tape corners replace the shared .card dashed border on this one card,
+     matching the approved recipe-card mockup. */
+  .rating-widget { padding: 1.25rem; margin-top: 2rem; position: relative; border: none; }
+  .tape { position: absolute; width: 56px; height: 22px; opacity: 0.85; box-shadow: 0 1px 2px rgb(35 26 34 / 15%); }
+  .tape.tl { top: -11px; left: 18px; background: var(--pink); transform: rotate(-6deg); }
+  .tape.tr { top: -11px; right: 18px; background: var(--blue); transform: rotate(-6deg); }
+  .tape.bl { bottom: -11px; left: 18px; background: #dcc3a3; transform: rotate(-6deg); }
+  .tape.br { bottom: -11px; right: 18px; background: var(--teal); transform: rotate(-6deg); }
   .rating-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 1rem; margin-block: 0.6rem; }
   .stars { display: flex; gap: 0.15rem; }
   .star { font-size: 1.75rem; line-height: 1; background: none; border: 0; cursor: pointer; padding: 0.2rem; color: var(--border); min-width: 44px; min-height: 44px; transition: color 0.1s; }
