@@ -34,14 +34,15 @@
       <button type="button" class="link-btn" id="auth-use-password">Have a password? Sign in with it</button>
     </div>
     <div id="auth-mode-password">
-      <p class="muted">Sign in with your email and password.</p>
+      <p class="muted">Sign in with your email or username, and your password.</p>
       <form id="auth-password-form">
-        <input type="email" id="auth-password-email-input" placeholder="you@example.com" required autocomplete="email" />
+        <input type="text" id="auth-password-email-input" placeholder="Email or username" required autocomplete="username" />
         <input type="password" id="auth-password-input" placeholder="Password" required autocomplete="current-password" />
         <button type="submit" class="btn">Sign in</button>
       </form>
       <button type="button" class="link-btn" id="auth-forgot-password">Forgot password?</button>
       <p class="muted" id="auth-reset-sent" hidden>Check your email for a password reset link!</p>
+      <p class="muted" id="auth-reset-needs-email" hidden>Enter your email address above (not your username) to reset your password.</p>
       <button type="button" class="link-btn" id="auth-use-link">Email me a sign-in link instead</button>
     </div>
     <button type="button" class="link-btn" id="auth-cancel">Cancel</button>
@@ -98,6 +99,7 @@
   const passwordInput = document.getElementById('auth-password-input') as HTMLInputElement;
   const forgotPasswordBtn = document.getElementById('auth-forgot-password')!;
   const resetSentMsg = document.getElementById('auth-reset-sent')!;
+  const resetNeedsEmailMsg = document.getElementById('auth-reset-needs-email')!;
   const signupForm = document.getElementById('auth-signup-form') as HTMLFormElement;
   const signupEmailInput = document.getElementById('auth-signup-email-input') as HTMLInputElement;
   const signupPasswordInput = document.getElementById('auth-signup-password-input') as HTMLInputElement;
@@ -120,6 +122,7 @@
     passwordForm.reset();
     (passwordForm.querySelector('button') as HTMLButtonElement).disabled = false;
     resetSentMsg.hidden = true;
+    resetNeedsEmailMsg.hidden = true;
     signupForm.reset();
     signupForm.hidden = false;
     signupSentMsg.hidden = true;
@@ -181,16 +184,41 @@
   useLinkBtn.addEventListener('click', () => showMode('link'));
   passwordForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const email = passwordEmailInput.value.trim();
+    const identifier = passwordEmailInput.value.trim();
     const password = passwordInput.value;
-    if (!email || !password) return;
+    if (!identifier || !password) return;
     const submitBtn = passwordForm.querySelector('button')!;
     submitBtn.disabled = true;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+
+    let errorMessage: string | null = null;
+    if (identifier.includes('@')) {
+      const { error } = await supabase.auth.signInWithPassword({ email: identifier, password });
+      errorMessage = error?.message ?? null;
+    } else {
+      // Not an email — resolve it as a username via the server (it alone can
+      // look up the matching email, since that table isn't publicly readable),
+      // then adopt the session it signs in with.
+      const res = await fetch('/api/username-signin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: identifier, password }),
+      });
+      const result = await res.json().catch(() => ({ error: 'Something went wrong.' }));
+      if (result.session) {
+        const { error } = await supabase.auth.setSession({
+          access_token: result.session.access_token,
+          refresh_token: result.session.refresh_token,
+        });
+        errorMessage = error?.message ?? null;
+      } else {
+        errorMessage = result.error ?? 'Could not sign in.';
+      }
+    }
+
     submitBtn.disabled = false;
-    if (error) {
-      console.error('Password sign-in failed', error);
-      alert(`Could not sign in: ${error.message}`);
+    if (errorMessage) {
+      console.error('Sign-in failed', errorMessage);
+      alert(`Could not sign in: ${errorMessage}`);
       return;
     }
     // A successful sign-in fires onAuthStateChange, which calls render().
@@ -202,6 +230,11 @@
       alert('Enter your email above first, then click "Forgot password?" again.');
       return;
     }
+    if (!email.includes('@')) {
+      resetNeedsEmailMsg.hidden = false;
+      return;
+    }
+    resetNeedsEmailMsg.hidden = true;
     forgotPasswordBtn.setAttribute('disabled', 'true');
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/profile/` });
     forgotPasswordBtn.removeAttribute('disabled');

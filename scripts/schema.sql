@@ -71,6 +71,29 @@ create policy "users read their own approved generated recipes"
 -- service-role key (which bypasses RLS) writes these rows, via the
 -- recommendation and admin-review API routes.
 
+-- Username -> user_id, so a user can sign in with a username instead of their
+-- email. Kept as its own table (not auth.users, which isn't exposed to the
+-- API) with no public select policy — the username->email lookup needed at
+-- sign-in time runs server-side with the service-role key, so it never needs
+-- to be publicly queryable. username_lower + a unique constraint on it is
+-- what actually enforces one-username-per-person, case-insensitively.
+create table if not exists public.profiles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  username text not null,
+  username_lower text generated always as (lower(username)) stored,
+  updated_at timestamptz not null default now(),
+  constraint profiles_username_lower_key unique (username_lower)
+);
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "users manage their own profile" on public.profiles;
+create policy "users manage their own profile"
+  on public.profiles for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 create index if not exists ratings_recipe_id_idx on public.ratings (recipe_id);
 create index if not exists generated_recipes_user_id_idx on public.generated_recipes (user_id);
 create index if not exists generated_recipes_status_idx on public.generated_recipes (status);

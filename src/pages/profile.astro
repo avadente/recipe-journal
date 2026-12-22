@@ -219,6 +219,28 @@ const recipeIndex = recipes.map((r) => ({
     if (password) updates.password = password;
     const submitBtn = passwordForm.querySelector('button')!;
     submitBtn.disabled = true;
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const user = sessionData.session?.user;
+    if (!user) {
+      submitBtn.disabled = false;
+      return;
+    }
+
+    // Save the username to its own uniquely-constrained table (not just
+    // user_metadata) so it can be used as an alternative sign-in identifier.
+    if (username) {
+      const { error: usernameError } = await supabase
+        .from('profiles')
+        .upsert({ user_id: user.id, username, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (usernameError) {
+        submitBtn.disabled = false;
+        passwordStatus.textContent =
+          usernameError.code === '23505' ? 'That username is already taken — try another.' : `Could not save: ${usernameError.message}`;
+        return;
+      }
+    }
+
     const { error } = await supabase.auth.updateUser(updates);
     submitBtn.disabled = false;
     if (error) {
