@@ -67,7 +67,11 @@
   }
   .auth-form form { display: flex; gap: 0.5rem; }
   .auth-form input { flex: 1; }
+  /* .auth-form input { flex: 1 } only governs sizing along a form's main
+     axis — for these two forms that's vertical (flex-direction: column), so
+     it does nothing for width. Set it explicitly so both inputs match. */
   #auth-password-form, #auth-signup-form { flex-direction: column; }
+  #auth-password-form input, #auth-signup-form input { width: 100%; }
   #auth-use-password, #auth-use-link, #auth-forgot-password, #auth-signup-use-signin { display: block; margin-top: 0.6rem; }
   /* .auth-form/.auth-signed-in/.auth-triggers set their own `display`, which
      otherwise beats the browser's default `[hidden] { display: none }` rule
