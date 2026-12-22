@@ -82,6 +82,7 @@
 
 <script>
   import { supabase } from '../lib/supabase-client';
+  const widget = document.getElementById('auth-widget')!;
   const triggers = document.getElementById('auth-triggers')!;
   const triggerSignup = document.getElementById('auth-trigger-signup') as HTMLButtonElement;
   const triggerSignin = document.getElementById('auth-trigger-signin') as HTMLButtonElement;
@@ -163,9 +164,16 @@
     triggers.hidden = true;
   });
   signupUseSigninBtn.addEventListener('click', () => showMode('password'));
-  cancelBtn.addEventListener('click', () => {
+
+  function closeForm() {
     form.hidden = true;
     supabase.auth.getSession().then(({ data }) => render(data.session));
+  }
+  cancelBtn.addEventListener('click', closeForm);
+  // Close on a click anywhere outside the widget (the trigger buttons live
+  // inside it too, so this doesn't fight with opening the form).
+  document.addEventListener('click', (e) => {
+    if (!form.hidden && !widget.contains(e.target as Node)) closeForm();
   });
   emailForm.addEventListener('submit', async (e) => {
     e.preventDefault();

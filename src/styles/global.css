@@ -84,7 +84,7 @@ img { max-width: 100%; height: auto; display: block; }
 .btn-ghost { background: transparent; color: var(--text); border: 2px dashed var(--accent); min-height: 44px; }
 .btn-ghost:hover { background: var(--accent); color: var(--accent-text); filter: none; }
 
-input[type='search'], input[type='text'], textarea, select {
+input[type='search'], input[type='text'], input[type='email'], input[type='password'], textarea, select {
   font: inherit;
   color: var(--text);
   background: var(--surface);
