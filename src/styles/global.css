@@ -7,7 +7,12 @@
   --surface: #ffffff;
   --text: #231a22;
   --muted: #6b5a68;
-  --accent: #c45f87;      /* dusty rose: buttons, links, underlines */
+  --accent: #b35480;      /* dusty rose: buttons, links, underlines. Darkened
+                             slightly from #c45f87 — that shade measured
+                             3.94:1 against white (--accent-text), below the
+                             4.5:1 WCAG AA minimum for normal text; this
+                             clears it (~4.67:1) while staying close to the
+                             original hue. */
   --accent-text: #ffffff;
   --border: #e3c3d2;
   --pink: #e8a9c2;        /* secondary accent: chips, feature dots, washi tape */
@@ -29,7 +34,7 @@
     --surface: #382a31;
     --text: #f5e7ee;
     --muted: #c9a8b8;
-    --accent: #c45f87;
+    --accent: #b35480;
     --accent-text: #ffffff;
     --border: #5a3f4a;
     --pink: #e8a9c2;

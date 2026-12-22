@@ -92,7 +92,12 @@ const posts = (await getJournal()).slice(0, 3);
     content: ''; position: absolute; left: 50%; bottom: -17px; transform: translateX(-50%);
     width: 0; height: 0; border: 16px solid transparent; border-top-color: var(--border); border-bottom: 0;
   }
-  .script-line { font-family: var(--script); font-weight: 700; font-size: 2rem; color: var(--accent); margin: 0 0 0.3rem; }
+  /* var(--text), not var(--accent): no single accent shade can stay dark
+     enough for white button text (needs low luminance) while also reading
+     clearly against the dark-mode surface here (needs high luminance) — the
+     two requirements are mutually exclusive, so this one always uses the
+     body text color instead, which is already correct in both modes. */
+  .script-line { font-family: var(--script); font-weight: 700; font-size: 2rem; color: var(--text); margin: 0 0 0.3rem; }
 
   .feature-list { list-style: none; padding: 0; display: grid; gap: 0.9rem; max-width: 420px; }
   .feature-list li { display: flex; align-items: center; gap: 0.85rem; }
