@@ -60,16 +60,22 @@
      attribute doesn't cross component boundaries. */
   .auth-email { font-weight: 600; text-decoration: none; color: var(--muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .auth-email:hover { color: var(--text); }
-  .link-btn { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
+  /* AuthWidget's link-btns are de-emphasized secondary actions (Cancel,
+     "Forgot password?", etc.), unlike the global default — everything else
+     (font, decoration, etc.) comes from the shared global.css rule. */
+  .link-btn { color: var(--muted); }
   .auth-form {
     position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 10;
     width: min(300px, 90vw); padding: 1rem; display: grid; gap: 0.6rem;
   }
   .auth-form form { display: flex; gap: 0.5rem; }
-  .auth-form input { flex: 1; }
-  /* .auth-form input { flex: 1 } only governs sizing along a form's main
-     axis — for these two forms that's vertical (flex-direction: column), so
-     it does nothing for width. Set it explicitly so both inputs match. */
+  /* #auth-email-form is the only remaining row-direction form (the other two
+     are flex-direction: column below), so this is scoped to it specifically
+     rather than all .auth-form input — flex:1 only governs sizing along a
+     form's main axis, which would be a no-op for the column-direction ones. */
+  #auth-email-form input { flex: 1; }
+  /* width:100% here (not flex:1, a no-op on this axis) is what makes both
+     inputs match. */
   #auth-password-form, #auth-signup-form { flex-direction: column; }
   #auth-password-form input, #auth-signup-form input { width: 100%; }
   #auth-use-password, #auth-use-link, #auth-forgot-password, #auth-signup-use-signin { display: block; margin-top: 0.6rem; }

@@ -22,18 +22,20 @@ const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
 
 <style>
   .history-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
-  .history-item { padding: 1rem 1.25rem; }
-  .history-item h2 { margin: 0 0 0.15rem; font-size: 1.15rem; }
-  .history-item .tried-on { margin: 0 0 0.5rem; }
-  .history-stars { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
-  .history-stars span { white-space: nowrap; }
-  /* :global() required: these spans are built via innerHTML in the client
-     script, so they never receive Astro's scoping attribute — currently
-     masked by the fact that the glyph itself also swaps (★ vs ☆), but the
-     color rule was silently never applying without this. */
+  /* :global() required on all of these: the <li class="history-item"> and its
+     contents are built via innerHTML in the client script, so they never
+     receive Astro's scoping attribute — a plain scoped selector silently
+     never matches them. (The star color rules already had this; these four
+     were missed, so the item padding/heading/date/notes spacing was never
+     actually applying.) */
+  :global(.history-item) { padding: 1rem 1.25rem; }
+  :global(.history-item h2) { margin: 0 0 0.15rem; font-size: 1.15rem; }
+  :global(.history-item .tried-on) { margin: 0 0 0.5rem; }
+  :global(.history-stars) { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-bottom: 0.5rem; }
+  :global(.history-stars span) { white-space: nowrap; }
   :global(.history-star) { color: var(--border); }
   :global(.history-star.filled) { color: #f0a202; }
-  .history-notes { margin: 0.5rem 0 0; white-space: pre-wrap; }
+  :global(.history-notes) { margin: 0.5rem 0 0; white-space: pre-wrap; }
 </style>
 
 <script>

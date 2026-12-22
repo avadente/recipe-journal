@@ -13,11 +13,11 @@ const d = recipe.data;
 <a class="recipe-card card" href={`/recipes/${recipe.id}/`}>
   {
     d.photo ? (
-      <div class:list={['photo', 'placeholder', d.category]}>
+      <div class:list={['photo', 'placeholder']}>
         <Image src={d.photo} alt={d.photoAlt ?? d.title} width={400} height={400} class="type-icon" />
       </div>
     ) : (
-      <div class:list={['photo', 'placeholder', d.category]} aria-hidden="true">
+      <div class:list={['photo', 'placeholder']} aria-hidden="true">
         <img src={`/icons/${d.type}.jpg`} alt="" class="type-icon" loading="lazy" />
       </div>
     )

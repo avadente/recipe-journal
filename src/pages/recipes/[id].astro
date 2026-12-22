@@ -198,7 +198,6 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .crumbs { text-transform: capitalize; margin: 0; }
   .crumbs a { text-decoration: none; }
   .crumbs a:hover { text-decoration: underline 2px var(--accent); text-underline-offset: 3px; }
-  .lead { font-size: 1.15rem; }
   .hero-photo { border-radius: var(--radius); margin: 1.5rem 0; width: 100%; }
   .hero-placeholder { display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin: 1.5rem 0; padding: 2rem; }
   .hero-icon { width: min(260px, 50%); aspect-ratio: 1; object-fit: contain; }
@@ -219,7 +218,6 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .ingredients label { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; padding: 0.3rem 0; }
   .ingredients input[type='checkbox'] { width: 1.15em; height: 1.15em; accent-color: var(--accent); flex-shrink: 0; }
   .ingredients input:checked + span { text-decoration: line-through; color: var(--muted); }
-  .content :global(img) { border-radius: var(--radius); margin-block: 1rem; }
   .content :global(ol li) { margin-bottom: 0.6rem; }
   .posted { margin-top: 3rem; font-size: 0.9rem; }
   .related { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
@@ -232,12 +230,5 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
      top of the stripes. */
   :global(body) {
     background-image: repeating-linear-gradient(90deg, #d8c3e8 0 40px, #c2a3d9 40px 80px);
-  }
-  .content-panel {
-    background: var(--surface);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
-    margin-block: 1.5rem;
   }
 </style>
