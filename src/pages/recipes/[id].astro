@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RatingWidget from '../../components/RatingWidget.astro';
+import FavoriteButton from '../../components/FavoriteButton.astro';
 import { getRecipes, formatMinutes, totalMinutes, formatDate, isoDuration, methodSteps, relatedScore, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
@@ -76,6 +77,7 @@ const recipeJsonLd = {
     </p>
     <h1>{d.title}</h1>
     <p class="lead muted">{d.description}</p>
+    <FavoriteButton recipeId={recipe.id} />
 
     {
       d.photo ? (

@@ -36,6 +36,12 @@ const recipeIndex = recipes.map((r) => ({
       </section>
 
       <section>
+        <h2>Saved for later</h2>
+        <ul class="plain-list" id="favorites-list"></ul>
+        <p class="muted" id="favorites-empty" hidden>Nothing saved yet — tap "Save for later" on a recipe to bookmark it here.</p>
+      </section>
+
+      <section>
         <h2>Your ratings</h2>
         <ul class="plain-list" id="ratings-list"></ul>
         <p class="muted" id="ratings-empty" hidden>You haven't rated any recipes yet — find one on the <a href="/recipes/">recipes page</a> and give it a try!</p>
@@ -71,6 +77,7 @@ const recipeIndex = recipes.map((r) => ({
      in the client script, so they never receive Astro's scoping attribute —
      a plain scoped selector silently never matches them. */
   :global(.plain-list li) { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
+  :global(.favorite-row) { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
   #generate-section { margin-top: 1rem; }
   #password-form { display: grid; gap: 0.4rem; max-width: 320px; }
   #password-form label { font-weight: 600; margin-top: 0.4rem; }
@@ -88,6 +95,8 @@ const recipeIndex = recipes.map((r) => ({
   const signedOut = $('profile-signed-out');
   const signedIn = $('profile-signed-in');
   const recoveryBanner = $('recovery-banner');
+  const favoritesList = $('favorites-list');
+  const favoritesEmpty = $('favorites-empty');
   const ratingsList = $('ratings-list');
   const ratingsEmpty = $('ratings-empty');
   const recExplainer = $('rec-explainer');
@@ -115,6 +124,36 @@ const recipeIndex = recipes.map((r) => ({
     signedOut.hidden = true;
     signedIn.hidden = false;
     usernameInput.value = user.user_metadata?.username ?? '';
+
+    const { data: favorites } = await supabase
+      .from('favorites')
+      .select('recipe_id')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: false });
+
+    const favoritesById = new Map(recipeIndex.map((r) => [r.id, r]));
+    favoritesList.replaceChildren();
+    for (const f of favorites ?? []) {
+      const li = document.createElement('li');
+      li.className = 'favorite-row';
+      const title = favoritesById.get(f.recipe_id)?.title ?? f.recipe_id;
+      const a = document.createElement('a');
+      a.href = `/recipes/${f.recipe_id}/`;
+      a.textContent = title;
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'link-btn';
+      removeBtn.textContent = 'Remove';
+      removeBtn.addEventListener('click', async () => {
+        removeBtn.disabled = true;
+        await supabase.from('favorites').delete().eq('recipe_id', f.recipe_id).eq('user_id', user.id);
+        li.remove();
+        favoritesEmpty.hidden = favoritesList.children.length > 0;
+      });
+      li.append(a, removeBtn);
+      favoritesList.append(li);
+    }
+    favoritesEmpty.hidden = (favorites?.length ?? 0) > 0;
 
     const { data: ratings } = await supabase
       .from('ratings')

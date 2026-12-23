@@ -1,0 +1,84 @@
+---
+interface Props {
+  recipeId: string;
+}
+const { recipeId } = Astro.props;
+---
+
+<button type="button" class="favorite-btn no-print" id="favorite-btn" data-recipe-id={recipeId} hidden aria-pressed="false">
+  <span class="favorite-icon" aria-hidden="true">♡</span>
+  <span class="favorite-label">Save for later</span>
+</button>
+
+<style>
+  .favorite-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.55rem 1rem;
+    min-height: 44px;
+    cursor: pointer;
+    margin: 1rem 0;
+  }
+  .favorite-btn:hover { border-color: var(--accent); }
+  .favorite-icon { font-size: 1.2rem; }
+  .favorite-btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+</style>
+
+<script>
+  import { supabase } from '../lib/supabase-client';
+
+  const btn = document.getElementById('favorite-btn') as HTMLButtonElement;
+  const recipeId = btn.dataset.recipeId!;
+  const label = btn.querySelector('.favorite-label')!;
+  const icon = btn.querySelector('.favorite-icon')!;
+  let saved = false;
+  let userId: string | null = null;
+
+  function render() {
+    btn.setAttribute('aria-pressed', String(saved));
+    label.textContent = saved ? 'Saved' : 'Save for later';
+    icon.textContent = saved ? '♥' : '♡';
+  }
+
+  async function init() {
+    const { data } = await supabase.auth.getSession();
+    userId = data.session?.user.id ?? null;
+    if (!userId) {
+      btn.hidden = true;
+      return;
+    }
+    btn.hidden = false;
+    const { data: row } = await supabase
+      .from('favorites')
+      .select('recipe_id')
+      .eq('recipe_id', recipeId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    saved = !!row;
+    render();
+  }
+  // onAuthStateChange always fires once immediately with the current session, so
+  // subscribing alone covers both first load and later sign-in/out.
+  supabase.auth.onAuthStateChange(() => init());
+
+  btn.addEventListener('click', async () => {
+    if (!userId) return;
+    btn.disabled = true;
+    if (saved) {
+      const { error } = await supabase.from('favorites').delete().eq('recipe_id', recipeId).eq('user_id', userId);
+      if (!error) saved = false;
+    } else {
+      const { error } = await supabase.from('favorites').insert({ recipe_id: recipeId, user_id: userId });
+      if (!error) saved = true;
+    }
+    btn.disabled = false;
+    render();
+  });
+</script>

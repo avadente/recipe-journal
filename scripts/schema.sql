@@ -94,6 +94,24 @@ create policy "users manage their own profile"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- "Save for later" bookmarks — lighter-weight than a rating, and private to
+-- each user (unlike `ratings`, which is public for the aggregate star display).
+create table if not exists public.favorites (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  recipe_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, recipe_id)
+);
+
+alter table public.favorites enable row level security;
+
+drop policy if exists "users manage their own favorites" on public.favorites;
+create policy "users manage their own favorites"
+  on public.favorites for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 create index if not exists ratings_recipe_id_idx on public.ratings (recipe_id);
 create index if not exists generated_recipes_user_id_idx on public.generated_recipes (user_id);
 create index if not exists generated_recipes_status_idx on public.generated_recipes (status);
