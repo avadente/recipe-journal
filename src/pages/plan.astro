@@ -6,7 +6,9 @@ const recipes = await getRecipes();
 const recipeIndex = recipes.map((r) => ({
   id: r.id,
   title: r.data.title,
-  ingredients: r.data.ingredients.map((i) => ({ item: i.item, amount: i.amount, optional: i.optional })),
+  ingredients: r.data.ingredients
+    .filter((i) => !i.note)
+    .map((i) => ({ item: i.item, amount: i.amount, optional: i.optional })),
 }));
 
 const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;

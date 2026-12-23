@@ -70,6 +70,7 @@ export function recipeIndexText(recipes: Recipe[]) {
     .map((r) => {
       const d = r.data;
       const ingredients = d.ingredients
+        .filter((i) => !i.note)
         .map((i) => `${i.amount ? i.amount + ' ' : ''}${i.item}${i.optional ? ' (optional)' : ''}`)
         .join('; ');
       return [

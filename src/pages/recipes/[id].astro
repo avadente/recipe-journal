@@ -49,9 +49,9 @@ const recipeJsonLd = {
   recipeCategory: d.category,
   ...(d.cuisine ? { recipeCuisine: d.cuisine } : {}),
   ...(d.tags.length ? { keywords: d.tags.join(', ') } : {}),
-  recipeIngredient: d.ingredients.map(
-    (i) => `${i.amount ? i.amount + ' ' : ''}${i.item}${i.optional ? ' (optional)' : ''}`,
-  ),
+  recipeIngredient: d.ingredients
+    .filter((i) => !i.note)
+    .map((i) => `${i.amount ? i.amount + ' ' : ''}${i.item}${i.optional ? ' (optional)' : ''}`),
   recipeInstructions: methodSteps(recipe.body ?? '').map((text) => ({ '@type': 'HowToStep', text })),
   ...(d.nutrition
     ? {
@@ -148,18 +148,22 @@ const recipeJsonLd = {
         <>
           {group && <h3 class="ingredient-group">{group}</h3>}
           <ul class="ingredients">
-            {items.map((i) => (
-              <li>
-                <label>
-                  <input type="checkbox" />
-                  <span>
-                    {i.amount && <strong data-original-amount={i.amount}>{i.amount} </strong>}
-                    {i.link ? <a href={i.link}>{i.item}</a> : i.item}
-                    {i.optional && <em class="muted"> (optional)</em>}
-                  </span>
-                </label>
-              </li>
-            ))}
+            {items.map((i) =>
+              i.note ? (
+                <li class="ingredient-note muted">{i.item}</li>
+              ) : (
+                <li>
+                  <label>
+                    <input type="checkbox" />
+                    <span>
+                      {i.amount && <strong data-original-amount={i.amount}>{i.amount} </strong>}
+                      {i.link ? <a href={i.link}>{i.item}</a> : i.item}
+                      {i.optional && <em class="muted"> (optional)</em>}
+                    </span>
+                  </label>
+                </li>
+              ),
+            )}
           </ul>
         </>
       ))
@@ -347,6 +351,7 @@ const recipeJsonLd = {
   .ingredient-group { font-size: 1rem; margin: 1.25rem 0 0.25rem; }
   .ingredients { list-style: none; padding: 0; }
   .ingredients li { padding: 0.35rem 0; border-bottom: 1px dashed var(--border); }
+  .ingredient-note { font-style: italic; }
   .ingredients label { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; padding: 0.3rem 0; }
   .ingredients input[type='checkbox'] { width: 1.15em; height: 1.15em; accent-color: var(--accent); flex-shrink: 0; }
   .ingredients input:checked + span { text-decoration: line-through; color: var(--muted); }

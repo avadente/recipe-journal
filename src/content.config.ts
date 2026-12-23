@@ -34,6 +34,11 @@ const recipes = defineCollection({
           group: z.string().optional(),
           // Optional link, e.g. pointing an ingredient at another recipe on the site.
           link: z.string().optional(),
+          // A tip shown alongside the ingredients (e.g. "add more to taste") rather
+          // than something to actually buy or check off — excluded from the
+          // shopping list, the JSON-LD ingredient list, and the Ask assistant's
+          // recipe summary.
+          note: z.boolean().default(false),
         }),
       ),
       photo: image().optional(),

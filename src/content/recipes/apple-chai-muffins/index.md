@@ -19,7 +19,7 @@ ingredients:
   - { item: ginger, amount: "1 tsp", group: "Chai Spice Blend" }
   - { item: cardamom, amount: "3/4 tsp", group: "Chai Spice Blend" }
   - { item: allspice, amount: "3/4 tsp", group: "Chai Spice Blend" }
-  - { item: "*Add more to taste", group: "Chai Spice Blend" }
+  - { item: "Add more spice blend to taste", group: "Chai Spice Blend", note: true }
   - { item: egg, amount: "1", group: "Batter" }
   - { item: milk, amount: "1 1/2 cups", group: "Batter" }
   - { item: coconut oil, amount: "1/8 cup, melted", group: "Batter" }
