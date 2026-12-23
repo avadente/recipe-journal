@@ -112,6 +112,26 @@ create policy "users manage their own favorites"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- A standing weekly meal plan (Monday..Sunday, not tied to a calendar date —
+-- it's a rotating week the user reuses), used to auto-build a shopping list.
+create table if not exists public.meal_plan (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  recipe_id text not null,
+  day_label text not null check (day_label in ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')),
+  created_at timestamptz not null default now(),
+  unique (user_id, recipe_id, day_label)
+);
+
+alter table public.meal_plan enable row level security;
+
+drop policy if exists "users manage their own meal plan" on public.meal_plan;
+create policy "users manage their own meal plan"
+  on public.meal_plan for all
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 create index if not exists ratings_recipe_id_idx on public.ratings (recipe_id);
 create index if not exists generated_recipes_user_id_idx on public.generated_recipes (user_id);
 create index if not exists generated_recipes_status_idx on public.generated_recipes (status);
