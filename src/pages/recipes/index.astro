@@ -28,6 +28,18 @@ const allTypes = [...new Set(recipes.map((r) => r.data.type))].sort();
 const allFlavors = [...new Set(recipes.flatMap((r) => r.data.flavor))].sort();
 const allSeasons = [...new Set(recipes.flatMap((r) => r.data.season))].sort();
 const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map((i) => i.item.toLowerCase())))].sort();
+
+// Filter option values are stored lowercase (that's what the filtering JS
+// matches against), but displayed Title Case — generated here rather than
+// via CSS text-transform: capitalize, which doesn't reliably treat a hyphen
+// as a word boundary across browsers (that's why "dairy-free" was rendering
+// as "Dairy-free" instead of "Dairy-Free").
+function titleCase(s: string): string {
+  return s
+    .split(/([\s-])/)
+    .map((part) => (/[\s-]/.test(part) ? part : part.charAt(0).toUpperCase() + part.slice(1).toLowerCase()))
+    .join('');
+}
 ---
 
 <Base title="Recipes" description="Search and filter all my cooking and baking recipes.">
@@ -38,7 +50,7 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
       <input id="q" type="search" placeholder="Search recipes, ingredients, tags…" aria-label="Search recipes" />
       <div class="filter-row">
         <select id="category" aria-label="Category">
-          <option value="">All categories</option>
+          <option value="">All Categories</option>
           <option value="cooking">Cooking</option>
           <option value="baking">Baking</option>
         </select>
@@ -47,32 +59,32 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
         <summary>More filters</summary>
         <div class="filter-row">
           <select id="difficulty" aria-label="Difficulty">
-            <option value="">Any difficulty</option>
+            <option value="">Any Difficulty</option>
             <option value="easy">Easy</option>
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
           <select id="time" aria-label="Total time">
-            <option value="">Any time</option>
-            <option value="30">30 min or less</option>
-            <option value="60">1 hour or less</option>
-            <option value="120">2 hours or less</option>
+            <option value="">Any Time</option>
+            <option value="30">30 Min Or Less</option>
+            <option value="60">1 Hour Or Less</option>
+            <option value="120">2 Hours Or Less</option>
           </select>
           <select id="diet" aria-label="Diet">
-            <option value="">Any diet</option>
-            {allDiets.map((d) => <option value={d}>{d}</option>)}
+            <option value="">Any Diet</option>
+            {allDiets.map((d) => <option value={d}>{titleCase(d)}</option>)}
           </select>
           <select id="type" aria-label="Type">
-            <option value="">Any type</option>
-            {allTypes.map((t) => <option value={t}>{t}</option>)}
+            <option value="">Any Type</option>
+            {allTypes.map((t) => <option value={t}>{titleCase(t)}</option>)}
           </select>
           <select id="flavor" aria-label="Flavor">
-            <option value="">Any flavor</option>
-            {allFlavors.map((f) => <option value={f}>{f}</option>)}
+            <option value="">Any Flavor</option>
+            {allFlavors.map((f) => <option value={f}>{titleCase(f)}</option>)}
           </select>
           <select id="season" aria-label="Season">
-            <option value="">Any season</option>
-            {allSeasons.map((s) => <option value={s}>{s}</option>)}
+            <option value="">Any Season</option>
+            {allSeasons.map((s) => <option value={s}>{titleCase(s)}</option>)}
           </select>
         </div>
       </details>
@@ -114,7 +126,6 @@ const allIngredients = [...new Set(recipes.flatMap((r) => r.data.ingredients.map
 <style>
   .filters { padding: 1rem; display: grid; gap: 0.75rem; margin-bottom: 1rem; }
   .filter-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; }
-  select { text-transform: capitalize; }
   /* var(--text), not var(--accent): see the comment on .script-line in
      index.astro — the same contrast tradeoff applies here. */
   #more-filters summary { cursor: pointer; font-weight: 600; color: var(--text); min-height: 44px; display: flex; align-items: center; list-style: none; }
