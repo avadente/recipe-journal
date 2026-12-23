@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RatingWidget from '../../components/RatingWidget.astro';
-import { getRecipes, formatMinutes, totalMinutes, formatDate, type Recipe } from '../../lib/recipes';
+import { getRecipes, formatMinutes, totalMinutes, formatDate, isoDuration, methodSteps, relatedScore, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
   const recipes = await getRecipes();
@@ -22,12 +22,52 @@ for (const ing of d.ingredients) {
 }
 
 const allRecipes = await getRecipes();
-const related = allRecipes.filter((r) => r.id !== recipe.id && r.data.type === d.type).slice(0, 3);
+const related = allRecipes
+  .filter((r) => r.id !== recipe.id)
+  .map((r) => ({ r, score: relatedScore(recipe, r) }))
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(({ r }) => r);
 
 const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
+
+const recipeJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: d.title,
+  description: d.description,
+  image: [new URL(ogImage, Astro.site).toString()],
+  author: { '@type': 'Person', name: 'Ava' },
+  datePublished: d.date.toISOString().slice(0, 10),
+  prepTime: isoDuration(d.prepMinutes),
+  cookTime: isoDuration(d.cookMinutes),
+  totalTime: isoDuration(totalMinutes(recipe)),
+  recipeYield: d.servings,
+  recipeCategory: d.category,
+  ...(d.cuisine ? { recipeCuisine: d.cuisine } : {}),
+  ...(d.tags.length ? { keywords: d.tags.join(', ') } : {}),
+  recipeIngredient: d.ingredients.map(
+    (i) => `${i.amount ? i.amount + ' ' : ''}${i.item}${i.optional ? ' (optional)' : ''}`,
+  ),
+  recipeInstructions: methodSteps(recipe.body ?? '').map((text) => ({ '@type': 'HowToStep', text })),
+  ...(d.nutrition
+    ? {
+        nutrition: {
+          '@type': 'NutritionInformation',
+          servingSize: d.servings,
+          ...(d.nutrition.calories !== undefined ? { calories: `${d.nutrition.calories} calories` } : {}),
+          ...(d.nutrition.proteinGrams !== undefined ? { proteinContent: `${d.nutrition.proteinGrams} g` } : {}),
+          ...(d.nutrition.carbsGrams !== undefined ? { carbohydrateContent: `${d.nutrition.carbsGrams} g` } : {}),
+          ...(d.nutrition.fatGrams !== undefined ? { fatContent: `${d.nutrition.fatGrams} g` } : {}),
+        },
+      }
+    : {}),
+};
 ---
 
 <Base title={d.title} description={d.description} image={ogImage}>
+  <script type="application/ld+json" set:html={JSON.stringify(recipeJsonLd)} />
   <article class="narrow content-panel">
     <p class="muted crumbs">
       <a href="/recipes/">Recipes</a> ·
@@ -56,6 +96,26 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
     </dl>
 
     {
+      d.nutrition && (
+        <dl class="facts nutrition-facts card">
+          <p class="nutrition-label muted">Per serving</p>
+          {d.nutrition.calories !== undefined && (
+            <div><dt>Calories</dt><dd>{d.nutrition.calories}</dd></div>
+          )}
+          {d.nutrition.proteinGrams !== undefined && (
+            <div><dt>Protein</dt><dd>{d.nutrition.proteinGrams} g</dd></div>
+          )}
+          {d.nutrition.carbsGrams !== undefined && (
+            <div><dt>Carbs</dt><dd>{d.nutrition.carbsGrams} g</dd></div>
+          )}
+          {d.nutrition.fatGrams !== undefined && (
+            <div><dt>Fat</dt><dd>{d.nutrition.fatGrams} g</dd></div>
+          )}
+        </dl>
+      )
+    }
+
+    {
       (d.flavor.length > 0 || d.season.length > 0 || d.diet.length > 0 || d.tags.length > 0) && (
         <p class="tags">
           {[...new Set([...d.flavor, ...d.season, ...d.diet, ...d.tags])].map((t) => <span class="chip">{t}</span>)}
@@ -65,12 +125,19 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
 
     <div class="ingredients-head">
       <h2>Ingredients</h2>
-      <div class="scale no-print" role="group" aria-label="Scale recipe">
-        <span class="muted scale-label">Scale:</span>
-        <button type="button" class="scale-btn" data-scale="0.5">½×</button>
-        <button type="button" class="scale-btn active" data-scale="1">1×</button>
-        <button type="button" class="scale-btn" data-scale="2">2×</button>
-        <button type="button" class="scale-btn" data-scale="3">3×</button>
+      <div class="ingredients-controls no-print">
+        <div class="scale" role="group" aria-label="Scale recipe">
+          <span class="muted scale-label">Scale:</span>
+          <button type="button" class="scale-btn" data-scale="0.5">½×</button>
+          <button type="button" class="scale-btn active" data-scale="1">1×</button>
+          <button type="button" class="scale-btn" data-scale="2">2×</button>
+          <button type="button" class="scale-btn" data-scale="3">3×</button>
+        </div>
+        <div class="scale" role="group" aria-label="Units">
+          <span class="muted scale-label">Units:</span>
+          <button type="button" class="scale-btn unit-btn active" data-unit="us">US</button>
+          <button type="button" class="scale-btn unit-btn" data-unit="metric">Metric</button>
+        </div>
       </div>
     </div>
     {
@@ -106,7 +173,7 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
     {
       related.length > 0 && (
         <section class="related no-print">
-          <h2>More {d.type}</h2>
+          <h2>You might also like</h2>
           <ul class="related-list">
             {related.map((r) => (
               <li>
@@ -153,15 +220,12 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   }
 
   function formatQty(value: number): string {
-    const rounded = Math.round(value * 8) / 8; // nearest 1/8
-    const whole = Math.floor(rounded);
-    const frac = rounded - whole;
-    const fracMap: Record<string, string> = {
-      '0.125': '1/8', '0.25': '1/4', '0.375': '3/8', '0.5': '1/2',
-      '0.625': '5/8', '0.75': '3/4', '0.875': '7/8',
-    };
-    const fracStr = fracMap[frac.toFixed(3)];
-    if (!fracStr) return String(whole || rounded);
+    const totalEighths = Math.round(value * 8); // nearest 1/8, as an integer count to avoid float-string lookups
+    const whole = Math.floor(totalEighths / 8);
+    const eighths = totalEighths % 8;
+    const fracMap: Record<number, string> = { 1: '1/8', 2: '1/4', 3: '3/8', 4: '1/2', 5: '5/8', 6: '3/4', 7: '7/8' };
+    const fracStr = fracMap[eighths];
+    if (!fracStr) return String(whole || totalEighths / 8);
     return whole ? `${whole} ${fracStr}` : fracStr;
   }
 
@@ -176,20 +240,80 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
 
   const amountEls = Array.from(document.querySelectorAll<HTMLElement>('[data-original-amount]'));
   const servingsEl = document.querySelector<HTMLElement>('[data-servings]');
-  const scaleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.scale-btn'));
+  const scaleButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.scale-btn[data-scale]'));
+  const unitButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.unit-btn[data-unit]'));
+
+  // ---- Unit conversion (US -> metric) ----
+  // Deliberately limited to fixed, always-accurate ratios (volume/weight units,
+  // not a cups-to-grams mass conversion, which needs per-ingredient density this
+  // site doesn't have). Anything else — "a pinch", "1 block (8 oz)" — passes through
+  // unconverted rather than risk a silently wrong baking measurement.
+  const UNIT_CONVERSIONS: Record<string, { factor: number; to: 'mL' | 'g' }> = {
+    tsp: { factor: 4.92892, to: 'mL' },
+    teaspoon: { factor: 4.92892, to: 'mL' },
+    teaspoons: { factor: 4.92892, to: 'mL' },
+    tbsp: { factor: 14.7868, to: 'mL' },
+    tablespoon: { factor: 14.7868, to: 'mL' },
+    tablespoons: { factor: 14.7868, to: 'mL' },
+    cup: { factor: 236.588, to: 'mL' },
+    cups: { factor: 236.588, to: 'mL' },
+    oz: { factor: 28.3495, to: 'g' },
+    ounce: { factor: 28.3495, to: 'g' },
+    ounces: { factor: 28.3495, to: 'g' },
+    lb: { factor: 453.592, to: 'g' },
+    lbs: { factor: 453.592, to: 'g' },
+    pound: { factor: 453.592, to: 'g' },
+    pounds: { factor: 453.592, to: 'g' },
+  };
+
+  function convertToMetric(text: string): string {
+    const m = text.match(/^(~)?(\d+(?:\s\d+\/\d+)?|\d+\/\d+)\s*([a-zA-Z]+)\b(.*)$/);
+    if (!m) return text;
+    const conv = UNIT_CONVERSIONS[m[3].toLowerCase()];
+    if (!conv) return text;
+    const qty = parseQty(m[2]);
+    if (qty === null) return text;
+    const value = qty * conv.factor;
+    let display: string;
+    if (conv.to === 'mL') {
+      display = `${value < 15 ? Math.round(value) : Math.round(value / 5) * 5} mL`;
+    } else if (value >= 1000) {
+      display = `${(value / 1000).toFixed(2)} kg`;
+    } else {
+      display = `${value < 20 ? Math.round(value) : Math.round(value / 5) * 5} g`;
+    }
+    return `~${display}${m[4]}`;
+  }
+
+  let multiplier = 1;
+  let unit: 'us' | 'metric' = 'us';
+
+  function render() {
+    amountEls.forEach((el) => {
+      const original = el.dataset.originalAmount!;
+      let text = scaleText(original, multiplier);
+      if (unit === 'metric') text = convertToMetric(text);
+      el.textContent = text + ' ';
+    });
+    if (servingsEl) {
+      const original = servingsEl.dataset.servings!;
+      servingsEl.textContent = multiplier === 1 ? original : scaleText(original, multiplier);
+    }
+  }
 
   scaleButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const multiplier = Number(btn.dataset.scale);
+      multiplier = Number(btn.dataset.scale);
       scaleButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      amountEls.forEach((el) => {
-        const original = el.dataset.originalAmount!;
-        el.textContent = scaleText(original, multiplier) + ' ';
-      });
-      if (servingsEl) {
-        const original = servingsEl.dataset.servings!;
-        servingsEl.textContent = multiplier === 1 ? original : scaleText(original, multiplier);
-      }
+      render();
+    });
+  });
+
+  unitButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      unit = btn.dataset.unit === 'metric' ? 'metric' : 'us';
+      unitButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      render();
     });
   });
 </script>
@@ -205,9 +329,12 @@ const ogImage = d.photo ? d.photo.src : `/icons/${d.type}.jpg`;
   .facts dt { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
   .facts dd { margin: 0; font-weight: 600; }
   .cap { text-transform: capitalize; }
+  .nutrition-facts { position: relative; padding-top: 1.5rem; }
+  .nutrition-label { position: absolute; top: 0.5rem; left: 1rem; font-size: 0.75rem; margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
   .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .ingredients-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
   .ingredients-head h2 { margin: 0; }
+  .ingredients-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
   .scale { display: flex; align-items: center; gap: 0.35rem; }
   .scale-label { font-size: 0.85rem; }
   .scale-btn { font: inherit; font-size: 0.85rem; padding: 0.5rem 0.75rem; min-height: 44px; min-width: 44px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }

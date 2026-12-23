@@ -27,6 +27,39 @@ export function formatDate(d: Date) {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
 }
 
+/** ISO 8601 duration, e.g. 90 -> "PT1H30M". Returns undefined for 0 (an empty "PT" isn't valid). */
+export function isoDuration(minutes: number): string | undefined {
+  if (!minutes) return undefined;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}`;
+}
+
+/**
+ * Pulls the numbered steps out of the "## Method" section of a recipe's markdown body,
+ * for recipeInstructions in the JSON-LD. Every recipe in the collection follows this
+ * heading + numbered-list convention, so this reads real content rather than guessing.
+ */
+export function methodSteps(body: string): string[] {
+  const start = body.indexOf('## Method');
+  if (start === -1) return [];
+  const after = body.slice(start + '## Method'.length);
+  const nextHeading = after.indexOf('\n## ');
+  const section = nextHeading === -1 ? after : after.slice(0, nextHeading);
+  return [...section.matchAll(/^\d+\.\s+(.+)$/gm)].map((m) => m[1].trim());
+}
+
+/**
+ * Related-recipe scoring shared by the recipe detail page and the profile
+ * recommendation engine: type match weighted highest, then shared flavor, then shared diet.
+ */
+export function relatedScore(a: Recipe, b: Recipe): number {
+  const typeMatch = a.data.type === b.data.type ? 3 : 0;
+  const flavorMatch = a.data.flavor.filter((f) => b.data.flavor.includes(f)).length * 2;
+  const dietMatch = a.data.diet.filter((d) => b.data.diet.includes(d)).length;
+  return typeMatch + flavorMatch + dietMatch;
+}
+
 /**
  * Plain-text description of every recipe, given to Claude so it can answer visitor questions.
  * Sorted by id so the text is identical between requests (keeps the prompt cache warm).

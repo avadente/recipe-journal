@@ -38,6 +38,17 @@ const recipes = defineCollection({
       ),
       photo: image().optional(),
       photoAlt: z.string().optional(),
+      // Optional — per-serving. Left unset until real nutritional analysis is
+      // done for a recipe; never estimated/guessed, since that's the kind of
+      // thing that needs to actually be accurate.
+      nutrition: z
+        .object({
+          calories: z.number().nonnegative().optional(),
+          proteinGrams: z.number().nonnegative().optional(),
+          carbsGrams: z.number().nonnegative().optional(),
+          fatGrams: z.number().nonnegative().optional(),
+        })
+        .optional(),
       draft: z.boolean().default(false),
     }),
 });

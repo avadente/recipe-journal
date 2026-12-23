@@ -6,7 +6,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 // Pages are pre-built as static HTML; only /api/ask runs on the server (Vercel function).
 export default defineConfig({
-  site: 'https://recipe-journal.com',
+  site: 'https://recipe-journal-lemon.vercel.app',
   adapter: vercel(),
   integrations: [sitemap()],
   vite: {
