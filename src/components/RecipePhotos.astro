@@ -1,0 +1,134 @@
+---
+interface Props {
+  recipeId: string;
+}
+const { recipeId } = Astro.props;
+---
+
+<div class="recipe-photos card no-print" id="recipe-photos" data-recipe-id={recipeId}>
+  <h2>Reader photos</h2>
+  <div class="photo-grid" id="photo-grid"></div>
+  <p class="muted" id="photo-grid-empty" hidden>No photos yet — be the first to share one!</p>
+
+  <div id="photo-upload-signed-out">
+    <p class="muted">Sign in above to share a photo of what you made.</p>
+  </div>
+  <div id="photo-upload-signed-in" hidden>
+    <label for="photo-input" class="btn btn-ghost upload-label">I made this — share a photo</label>
+    <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" hidden />
+    <p class="muted" id="photo-upload-status" hidden></p>
+  </div>
+</div>
+
+<style>
+  .recipe-photos { padding: 1.25rem; margin-top: 1.5rem; }
+  .recipe-photos h2 { margin-top: 0; }
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+  /* :global() required: thumbnails are created via document.createElement in
+     the client script, so they never receive Astro's scoping attribute. */
+  :global(.photo-grid img) { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--border); }
+  .upload-label { margin: 0; }
+</style>
+
+<script>
+  import { supabase } from '../lib/supabase-client';
+
+  const root = document.getElementById('recipe-photos')!;
+  const recipeId = root.dataset.recipeId!;
+  const grid = document.getElementById('photo-grid')!;
+  const gridEmpty = document.getElementById('photo-grid-empty')!;
+  const signedOut = document.getElementById('photo-upload-signed-out')!;
+  const signedIn = document.getElementById('photo-upload-signed-in')!;
+  const fileInput = document.getElementById('photo-input') as HTMLInputElement;
+  const statusEl = document.getElementById('photo-upload-status')!;
+
+  const MAX_BYTES = 8 * 1024 * 1024;
+  const EXT_FOR_TYPE: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+  async function loadGallery() {
+    const { data } = await supabase
+      .from('recipe_photos')
+      .select('storage_path')
+      .eq('recipe_id', recipeId)
+      .eq('status', 'approved')
+      .order('created_at', { ascending: false });
+    grid.replaceChildren();
+    for (const row of data ?? []) {
+      const { data: urlData } = supabase.storage.from('recipe-photos').getPublicUrl(row.storage_path);
+      const img = document.createElement('img');
+      img.src = urlData.publicUrl;
+      img.alt = "A reader's photo of this recipe";
+      img.loading = 'lazy';
+      grid.append(img);
+    }
+    gridEmpty.hidden = (data?.length ?? 0) > 0;
+  }
+
+  async function init() {
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    signedOut.hidden = !!user;
+    signedIn.hidden = !user;
+    await loadGallery();
+  }
+  // onAuthStateChange always fires once immediately with the current session,
+  // so subscribing alone covers the first load too.
+  supabase.auth.onAuthStateChange(() => init());
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    statusEl.hidden = false;
+
+    const ext = EXT_FOR_TYPE[file.type];
+    if (!ext) {
+      statusEl.textContent = 'Please choose a JPEG, PNG, or WebP image.';
+      fileInput.value = '';
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      statusEl.textContent = 'That photo is too large (8 MB max).';
+      fileInput.value = '';
+      return;
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) return;
+
+    fileInput.disabled = true;
+    statusEl.textContent = 'Uploading…';
+
+    const urlRes = await fetch('/api/photos/upload-url', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ recipeId, contentType: file.type }),
+    });
+    const urlJson = await urlRes.json().catch(() => null);
+    if (!urlRes.ok || !urlJson?.path) {
+      statusEl.textContent = urlJson?.error ?? 'Could not start the upload — please try again.';
+      fileInput.disabled = false;
+      fileInput.value = '';
+      return;
+    }
+
+    const { error: uploadError } = await supabase.storage.from('recipe-photos').uploadToSignedUrl(urlJson.path, urlJson.token, file);
+    if (uploadError) {
+      statusEl.textContent = `Upload failed: ${uploadError.message}`;
+      fileInput.disabled = false;
+      fileInput.value = '';
+      return;
+    }
+
+    const submitRes = await fetch('/api/photos/submit', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ recipeId, storagePath: urlJson.path }),
+    });
+    fileInput.disabled = false;
+    fileInput.value = '';
+    statusEl.textContent = submitRes.ok
+      ? 'Thanks! Your photo is awaiting review before it appears here.'
+      : 'Could not submit your photo — please try again.';
+  });
+</script>

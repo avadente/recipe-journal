@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import RatingWidget from '../../components/RatingWidget.astro';
 import FavoriteButton from '../../components/FavoriteButton.astro';
+import RecipePhotos from '../../components/RecipePhotos.astro';
 import { getRecipes, formatMinutes, totalMinutes, formatDate, isoDuration, methodSteps, relatedScore, type Recipe } from '../../lib/recipes';
 
 export async function getStaticPaths() {
@@ -171,6 +172,8 @@ const recipeJsonLd = {
     <p class="muted posted">Posted {formatDate(d.date)}</p>
 
     <RatingWidget recipeId={recipe.id} />
+
+    <RecipePhotos recipeId={recipe.id} />
 
     {
       related.length > 0 && (

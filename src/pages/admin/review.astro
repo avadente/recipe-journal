@@ -2,11 +2,15 @@
 import Base from '../../layouts/Base.astro';
 ---
 
-<Base title="Review generated recipes" description="Approve or reject bot-drafted recipe ideas before they reach a user's profile.">
+<Base title="Review generated recipes" description="Approve or reject bot-drafted recipe ideas and reader photo submissions.">
   <div class="narrow">
     <h1>Review generated recipes</h1>
     <p class="muted" id="admin-status">Checking access…</p>
     <ul class="pending-list" id="pending-list"></ul>
+
+    <h2>Review reader photos</h2>
+    <p class="muted" id="photos-status" hidden></p>
+    <ul class="pending-list photo-pending-list" id="photo-pending-list"></ul>
   </div>
 </Base>
 
@@ -20,12 +24,17 @@ import Base from '../../layouts/Base.astro';
   :global(.pending-item .meta) { font-size: 0.85rem; margin: 0.5rem 0; }
   :global(.pending-item ul) { margin: 0.5rem 0; padding-left: 1.2rem; }
   :global(.pending-actions) { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+  :global(.photo-pending-item) { padding: 1rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  :global(.photo-pending-item img) { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; }
+  :global(.photo-pending-item .meta) { font-size: 0.85rem; margin: 0; }
 </style>
 
 <script>
   import { supabase } from '../../lib/supabase-client';
   const statusEl = document.getElementById('admin-status')!;
   const listEl = document.getElementById('pending-list')!;
+  const photosStatusEl = document.getElementById('photos-status')!;
+  const photoListEl = document.getElementById('photo-pending-list')!;
 
   async function authHeader() {
     const { data } = await supabase.auth.getSession();
@@ -96,8 +105,57 @@ import Base from '../../layouts/Base.astro';
     listEl.replaceChildren(...pending.map(renderRecipe));
   }
 
+  function renderPhoto(p: any) {
+    const li = document.createElement('li');
+    li.className = 'photo-pending-item card';
+    const img = document.createElement('img');
+    img.src = p.url;
+    img.alt = '';
+    const info = document.createElement('div');
+    const meta = document.createElement('p');
+    meta.className = 'meta muted';
+    meta.textContent = `Recipe: ${p.recipe_id}`;
+    const actions = document.createElement('div');
+    actions.className = 'pending-actions';
+    const approveBtn = document.createElement('button');
+    approveBtn.type = 'button';
+    approveBtn.className = 'btn approve';
+    approveBtn.textContent = 'Approve';
+    const rejectBtn = document.createElement('button');
+    rejectBtn.type = 'button';
+    rejectBtn.className = 'btn btn-ghost reject';
+    rejectBtn.textContent = 'Reject';
+    approveBtn.addEventListener('click', () => decidePhoto(p.id, 'approve', li));
+    rejectBtn.addEventListener('click', () => decidePhoto(p.id, 'reject', li));
+    actions.append(approveBtn, rejectBtn);
+    info.append(meta, actions);
+    li.append(img, info);
+    return li;
+  }
+
+  async function decidePhoto(id: string, decision: 'approve' | 'reject', li: HTMLElement) {
+    const headers = { 'Content-Type': 'application/json', ...(await authHeader()) };
+    const res = await fetch('/api/admin/photos', { method: 'POST', headers, body: JSON.stringify({ id, decision }) });
+    if (res.ok) li.remove();
+    else alert('Could not save that decision — please try again.');
+  }
+
+  async function loadPhotos() {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return;
+    const res = await fetch('/api/admin/photos', { headers: await authHeader() });
+    if (res.status === 403) return;
+    const { pending } = await res.json();
+    photosStatusEl.hidden = false;
+    photosStatusEl.textContent = pending.length ? `${pending.length} photo${pending.length === 1 ? '' : 's'} awaiting review:` : 'No photos pending review right now.';
+    photoListEl.replaceChildren(...pending.map(renderPhoto));
+  }
+
   // onAuthStateChange always fires once immediately with the current session,
   // so subscribing alone covers the first load too — calling load() directly
   // as well would race a second fetch against this one.
-  supabase.auth.onAuthStateChange(() => load());
+  supabase.auth.onAuthStateChange(() => {
+    load();
+    loadPhotos();
+  });
 </script>

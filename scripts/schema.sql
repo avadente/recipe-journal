@@ -132,6 +132,45 @@ create policy "users manage their own meal plan"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
+-- "I made this" photo submissions. The bucket is public (anyone with a file's
+-- URL can view it — fine for harmless cooking photos) but every write to it
+-- goes through the service-role key via an API route, so publishing to the
+-- site is still gated on Ava approving the `recipe_photos` row below.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('recipe-photos', 'recipe-photos', true, 8388608, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+
+create table if not exists public.recipe_photos (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  recipe_id text not null,
+  storage_path text not null,
+  status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  created_at timestamptz not null default now(),
+  reviewed_at timestamptz
+);
+
+alter table public.recipe_photos enable row level security;
+
+drop policy if exists "approved photos are publicly readable" on public.recipe_photos;
+create policy "approved photos are publicly readable"
+  on public.recipe_photos for select
+  to anon, authenticated
+  using (status = 'approved');
+
+drop policy if exists "users read their own photo submissions" on public.recipe_photos;
+create policy "users read their own photo submissions"
+  on public.recipe_photos for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- No insert/update policies for anon/authenticated: submissions and review
+-- decisions both go through API routes using the service-role key, the same
+-- pattern as `generated_recipes`.
+
+create index if not exists recipe_photos_recipe_id_idx on public.recipe_photos (recipe_id);
+create index if not exists recipe_photos_status_idx on public.recipe_photos (status);
+
 create index if not exists ratings_recipe_id_idx on public.ratings (recipe_id);
 create index if not exists generated_recipes_user_id_idx on public.generated_recipes (user_id);
 create index if not exists generated_recipes_status_idx on public.generated_recipes (status);
