@@ -31,12 +31,14 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
                 <h3 class="cap">{day}</h3>
                 <ul class="plain-list day-recipes" data-day-list={day} />
                 <div class="day-add">
-                  <select class="day-select" data-day-select={day}>
-                    <option value="">Add a recipe…</option>
-                    {recipeIndex.map((r) => (
-                      <option value={r.id}>{r.title}</option>
-                    ))}
-                  </select>
+                  <input
+                    type="text"
+                    class="day-select"
+                    data-day-select={day}
+                    list="recipe-options"
+                    placeholder="Type or choose a recipe…"
+                    autocomplete="off"
+                  />
                   <button type="button" class="btn-ghost add-day-btn" data-day-add={day}>
                     Add
                   </button>
@@ -57,6 +59,10 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
       </section>
     </div>
   </div>
+
+  <datalist id="recipe-options">
+    {recipeIndex.map((r) => <option value={r.title} />)}
+  </datalist>
 </Base>
 
 <script type="application/json" id="recipe-ingredient-index" set:html={JSON.stringify(recipeIndex)} />
@@ -84,6 +90,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
   type RecipeEntry = { id: string; title: string; ingredients: Ingredient[] };
   const recipeIndex: RecipeEntry[] = JSON.parse(document.getElementById('recipe-ingredient-index')!.textContent!);
   const recipeById = new Map(recipeIndex.map((r) => [r.id, r]));
+  const recipeByTitle = new Map(recipeIndex.map((r) => [r.title.toLowerCase().trim(), r]));
 
   const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 
@@ -196,11 +203,24 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
 
   for (const day of DAYS) {
     const addBtn = document.querySelector<HTMLButtonElement>(`.add-day-btn[data-day-add="${day}"]`)!;
-    const select = document.querySelector<HTMLSelectElement>(`.day-select[data-day-select="${day}"]`)!;
-    addBtn.addEventListener('click', () => {
-      if (!select.value) return;
-      addToPlan(select.value, day);
-      select.value = '';
+    const input = document.querySelector<HTMLInputElement>(`.day-select[data-day-select="${day}"]`)!;
+    const addFromInput = () => {
+      const typed = input.value.trim();
+      if (!typed) return;
+      const recipe = recipeByTitle.get(typed.toLowerCase());
+      if (!recipe) {
+        alert(`No recipe matches "${typed}" — pick one from the list.`);
+        return;
+      }
+      addToPlan(recipe.id, day);
+      input.value = '';
+    };
+    addBtn.addEventListener('click', addFromInput);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addFromInput();
+      }
     });
   }
 
