@@ -36,7 +36,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
                     class="day-select"
                     data-day-select={day}
                     list="recipe-options"
-                    placeholder="Type or choose a recipe…"
+                    placeholder="Search recipes…"
                     autocomplete="off"
                   />
                   <button type="button" class="btn-ghost add-day-btn" data-day-add={day}>
@@ -75,8 +75,9 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
   .day-card h3 { margin: 0 0 0.5rem; }
   .day-recipes { min-height: 1.5rem; margin-bottom: 0.5rem; }
   :global(.day-recipes li) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0; }
-  .day-add { display: flex; gap: 0.4rem; }
-  .day-select { flex: 1; min-width: 0; }
+  .day-add { display: flex; flex-direction: column; gap: 0.4rem; }
+  .day-select { width: 100%; }
+  .add-day-btn { width: 100%; }
   :global(.shopping-list li) { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
   :global(.shopping-list label) { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; }
   :global(.shopping-list input[type='checkbox']) { width: 1.15em; height: 1.15em; accent-color: var(--accent); flex-shrink: 0; }
