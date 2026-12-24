@@ -66,6 +66,10 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <footer class="site-footer">
       <div class="container muted">© {new Date().getFullYear()} Recipe Journal</div>
     </footer>
+
+    <button type="button" id="back-to-top" class="no-print" aria-label="Back to top" hidden>
+      ↑
+    </button>
   </body>
 </html>
 
@@ -81,6 +85,23 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
   }
 </script>
 
+<script>
+  // Shows a "back to top" button once the page has scrolled past one
+  // viewport height, hides it again near the top.
+  const backToTop = document.getElementById('back-to-top') as HTMLButtonElement;
+
+  function updateVisibility() {
+    backToTop.hidden = window.scrollY < window.innerHeight * 0.75;
+  }
+  updateVisibility();
+  window.addEventListener('scroll', updateVisibility, { passive: true });
+
+  backToTop.addEventListener('click', () => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  });
+</script>
+
 <style>
   .site-header { border-bottom: 1px solid var(--border); background: var(--surface); padding-top: env(safe-area-inset-top); }
   .nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
@@ -91,4 +112,28 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
   main { min-height: 70vh; padding-block: 2rem; }
   .site-footer { border-top: 1px solid var(--border); padding-block: 2rem; padding-bottom: calc(2rem + env(safe-area-inset-bottom)); margin-top: 4rem; font-size: 0.9rem; }
   body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+
+  #back-to-top {
+    position: fixed;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  #back-to-top:hover { filter: brightness(1.08); }
+  /* Reasserted because #back-to-top sets its own `display`, which otherwise
+     beats the browser's default `[hidden] { display: none }` rule (author
+     styles always win over user-agent styles). */
+  #back-to-top[hidden] { display: none; }
 </style>
