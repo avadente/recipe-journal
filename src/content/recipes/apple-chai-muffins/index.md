@@ -10,6 +10,7 @@ difficulty: easy
 prepMinutes: 15
 cookMinutes: 20
 servings: 12 muffins
+cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack]
 photo: ./photo.jpg

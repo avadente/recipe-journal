@@ -10,6 +10,7 @@ difficulty: medium
 prepMinutes: 20
 cookMinutes: 45
 servings: 1 cake (12 slices)
+cuisine: American
 diet: [vegetarian]
 tags: [dessert]
 photo: ./photo.jpg
@@ -20,7 +21,7 @@ ingredients:
   - { item: baking soda, amount: "1 tsp" }
   - { item: cinnamon, amount: "2 tsp" }
   - { item: nutmeg, amount: "1 tsp" }
-  - { item: salt, amount: "a pinch" }
+  - { item: salt, amount: "1/8 tsp" }
   - { item: coconut oil, amount: "3/4 cup (or any oil)" }
   - { item: brown sugar, amount: "1 1/2 cups" }
   - { item: white sugar, amount: "1/2 cup" }

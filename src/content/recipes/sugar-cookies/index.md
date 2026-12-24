@@ -23,8 +23,8 @@ ingredients:
   - { item: white sugar, amount: "1 1/2 cups" }
   - { item: egg, amount: "1" }
   - { item: vanilla extract, amount: "1 tsp" }
-  - { item: honey, amount: "a little bit" }
-  - { item: salt, amount: "a little bit" }
+  - { item: honey, amount: "1 tsp" }
+  - { item: salt, amount: "1/4 tsp" }
 ---
 
 ## Method

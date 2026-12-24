@@ -21,13 +21,13 @@ ingredients:
   - { item: brown sugar, amount: "1/3 cup" }
   - { item: eggs, amount: "2" }
   - { item: bananas, amount: "3 medium/large, mashed" }
-  - { item: vanilla extract, amount: "to taste" }
-  - { item: cinnamon, amount: "to taste" }
-  - { item: nutmeg, amount: "to taste" }
-  - { item: salt, amount: "a little bit" }
+  - { item: vanilla extract, amount: "1 tsp" }
+  - { item: cinnamon, amount: "1/4 tsp" }
+  - { item: nutmeg, amount: "1/8 tsp" }
+  - { item: salt, amount: "1/4 tsp" }
   - { item: all-purpose flour, amount: "1 1/2 cups" }
   - { item: baking soda, amount: "1 tsp" }
-  - { item: dark chocolate chips, amount: "to taste" }
+  - { item: dark chocolate chips, amount: "1/2 cup" }
 ---
 
 ## Method

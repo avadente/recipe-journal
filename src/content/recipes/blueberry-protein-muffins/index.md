@@ -10,15 +10,16 @@ difficulty: easy
 prepMinutes: 10
 cookMinutes: 25
 servings: 12 muffins
+cuisine: American
 diet: [vegetarian]
 tags: [breakfast, snack, protein]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of a blueberry muffin"
 ingredients:
   - { item: fresh blueberries, amount: "1 1/2 cups" }
-  - { item: honey, amount: "a little bit" }
-  - { item: salt, amount: "a little bit" }
-  - { item: vanilla extract, amount: "a little bit" }
+  - { item: honey, amount: "1 tsp" }
+  - { item: salt, amount: "1/4 tsp" }
+  - { item: vanilla extract, amount: "1/2 tsp" }
   - { item: all-purpose flour, amount: "2 1/4 cups" }
   - { item: vanilla protein powder, amount: "1/2 cup" }
   - { item: baking powder, amount: "1 tbsp" }

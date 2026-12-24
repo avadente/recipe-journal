@@ -23,8 +23,9 @@ ingredients:
 
 ## Method
 
-1. Chop and boil the peeled peaches.
-2. Add the sugar.
-3. Squeeze in the lemon juice.
-4. Simmer on medium heat for about 25 minutes.
-5. Stir and mash the peaches as they soften, until jammy.
+1. Place a small plate in the freezer — you'll use it to test when the jam is set.
+2. Chop and boil the peeled peaches in a pot over medium heat.
+3. Add the sugar and squeeze in the lemon juice.
+4. Simmer for about 25 minutes, stirring occasionally and mashing the peaches as they soften, until jammy.
+5. Turn off the stove. Place a spoonful of jam on the cold plate — if it runs slowly, it's done.
+6. Let cool, then chill in the fridge at least 6 hours before using.

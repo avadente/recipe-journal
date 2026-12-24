@@ -24,7 +24,7 @@ ingredients:
   - { item: salt, amount: "1/2 tsp" }
   - { item: instant yeast, amount: "2 1/4 tsp" }
   - { item: "vanilla custard, prepared", amount: "about 1 cup", link: "/recipes/vanilla-custard/" }
-  - { item: chocolate chips, amount: "to taste" }
+  - { item: chocolate chips, amount: "1/2 cup" }
   - { item: egg, amount: "1, beaten, for egg wash" }
 ---
 

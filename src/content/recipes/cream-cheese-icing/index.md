@@ -23,5 +23,12 @@ ingredients:
 
 ## Method
 
-1. Mix the powdered sugar, cream cheese and vanilla extract together until smooth.
-2. Store in the fridge until ready to use.
+1. Beat the cream cheese on its own for about a minute first, until smooth — this keeps lumps from forming once the sugar goes in.
+2. Add the powdered sugar and vanilla extract, and mix until fully combined and silky, scraping down the sides of the bowl as needed.
+3. Check the consistency: it should hold soft peaks but still spread easily. Too thin? Add a little more powdered sugar. Too stiff? Let it sit at room temperature for a few minutes.
+4. Store in the fridge until ready to use, then let it soften slightly at room temperature before spreading or piping.
+
+## Notes
+
+- Keeping the cream cheese slightly warmer than fridge-cold (as called for above) is what makes this come together smooth instead of lumpy.
+- Makes enough to frost one 9-inch cake or 24 cupcakes generously.

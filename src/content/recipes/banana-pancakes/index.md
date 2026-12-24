@@ -10,16 +10,17 @@ difficulty: easy
 prepMinutes: 5
 cookMinutes: 10
 servings: 8 pancakes
+cuisine: American
 diet: [vegetarian, nut-free]
 tags: [breakfast]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of a stack of banana pancakes"
 ingredients:
   - { item: banana, amount: "1 1/2 mashed" }
-  - { item: brown sugar, amount: "a little bit" }
-  - { item: cinnamon, amount: "a little bit" }
-  - { item: nutmeg, amount: "a little bit" }
-  - { item: salt, amount: "a little bit" }
+  - { item: brown sugar, amount: "1 tbsp" }
+  - { item: cinnamon, amount: "1/4 tsp" }
+  - { item: nutmeg, amount: "1/8 tsp" }
+  - { item: salt, amount: "1/4 tsp" }
   - { item: egg, amount: "1" }
   - { item: milk, amount: "3/4 cup" }
   - { item: baking powder, amount: "1 tbsp" }

@@ -10,6 +10,7 @@ difficulty: easy
 prepMinutes: 15
 cookMinutes: 30
 servings: 16 brownies
+cuisine: American
 diet: [vegetarian]
 tags: [dessert, chocolate]
 photo: ./photo.jpg
@@ -25,7 +26,7 @@ ingredients:
   - { item: eggs, amount: "2" }
   - { item: vanilla extract, amount: "2 tsp" }
   - { item: milk, amount: "as needed, to loosen the batter", optional: true }
-  - { item: chocolate chips, amount: "to taste", optional: true }
+  - { item: chocolate chips, amount: "1/2 cup", optional: true }
 ---
 
 A straightforward, deeply chocolatey brownie — mix, pour, bake.

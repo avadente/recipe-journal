@@ -19,7 +19,7 @@ ingredients:
   - { item: eggs, amount: "2" }
   - { item: greek yogurt, amount: "3/4 cup" }
   - { item: milk, amount: "1/2 cup" }
-  - { item: vanilla extract, amount: "a spoonful" }
+  - { item: vanilla extract, amount: "1 tsp" }
   - { item: coconut oil, amount: "1/2 cup melted" }
   - { item: all-purpose flour, amount: "1 3/4 cups" }
   - { item: cacao powder, amount: "2/3 cup" }

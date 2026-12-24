@@ -10,6 +10,7 @@ difficulty: hard
 prepMinutes: 180
 cookMinutes: 20
 servings: 12 buns
+cuisine: American
 diet: [vegetarian, nut-free]
 tags: [brunch, pastry, fall baking]
 photo: ./photo.jpg

@@ -17,7 +17,7 @@ photo: ./photo.jpg
 photoAlt: "A watercolor illustration of a bowl of vanilla custard"
 ingredients:
   - { item: egg yolks, amount: "2" }
-  - { item: vanilla extract, amount: "a splash" }
+  - { item: vanilla extract, amount: "1/2 tsp" }
   - { item: milk, amount: "3/4 cup + 8 tbsp" }
   - { item: butter, amount: "1 1/2 tbsp" }
   - { item: cornstarch, amount: "2 1/2 tbsp" }

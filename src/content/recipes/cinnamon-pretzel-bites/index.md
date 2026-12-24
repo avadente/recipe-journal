@@ -27,7 +27,7 @@ ingredients:
   - { item: cinnamon, amount: "2 tsp", group: "Topping" }
   - { item: cream cheese, amount: "2 oz, softened", group: "Cream Cheese Dip" }
   - { item: unsalted butter, amount: "2 tbsp, melted", group: "Cream Cheese Dip" }
-  - { item: salt, amount: "a pinch", group: "Cream Cheese Dip" }
+  - { item: salt, amount: "1/8 tsp", group: "Cream Cheese Dip" }
   - { item: powdered sugar, amount: "1 cup", group: "Cream Cheese Dip" }
   - { item: milk, amount: "1/4 cup", group: "Cream Cheese Dip" }
   - { item: vanilla extract, amount: "1 tsp", group: "Cream Cheese Dip" }

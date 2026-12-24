@@ -10,6 +10,7 @@ difficulty: medium
 prepMinutes: 140
 cookMinutes: 45
 servings: 1 loaf
+cuisine: American
 diet: [vegetarian, vegan, dairy-free, nut-free]
 tags: [bread, pantry]
 photo: ./photo.jpg

@@ -10,15 +10,16 @@ difficulty: easy
 prepMinutes: 10
 cookMinutes: 18
 servings: 12 muffins
+cuisine: American
 diet: [vegetarian, nut-free]
 tags: [breakfast, snack, protein]
 photo: ./photo.jpg
 photoAlt: "A watercolor illustration of a chocolate chip muffin with banana"
 ingredients:
   - { item: bananas, amount: "3 mashed" }
-  - { item: cinnamon, amount: "a pinch" }
-  - { item: nutmeg, amount: "a pinch" }
-  - { item: salt, amount: "a pinch" }
+  - { item: cinnamon, amount: "1/8 tsp" }
+  - { item: nutmeg, amount: "1/8 tsp" }
+  - { item: salt, amount: "1/8 tsp" }
   - { item: baking powder, amount: "2 tsp" }
   - { item: baking soda, amount: "2 tsp" }
   - { item: maple syrup, amount: "1/4 cup" }
@@ -28,7 +29,7 @@ ingredients:
   - { item: vanilla protein powder, amount: "1 scoop" }
   - { item: all-purpose flour, amount: "2 cups" }
   - { item: vanilla extract, amount: "1/2 tsp" }
-  - { item: chocolate chips, amount: "to taste" }
+  - { item: chocolate chips, amount: "1/2 cup" }
 ---
 
 A workout-friendly muffin that still eats like dessert thanks to the chocolate chips folded through.

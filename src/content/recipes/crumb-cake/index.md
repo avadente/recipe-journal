@@ -20,7 +20,7 @@ ingredients:
   - { item: brown sugar, amount: "2/3 cup", group: "Crumb Coating" }
   - { item: all-purpose flour, amount: "1 1/2 cups", group: "Crumb Coating" }
   - { item: cinnamon, amount: "1 tbsp", group: "Crumb Coating" }
-  - { item: nutmeg, amount: "a dash", group: "Crumb Coating" }
+  - { item: nutmeg, amount: "1/8 tsp", group: "Crumb Coating" }
   - { item: salt, amount: "1/2 tsp", group: "Crumb Coating" }
   - { item: unsalted butter, amount: "1/4 cup melted", group: "Batter" }
   - { item: coconut oil, amount: "2 tbsp melted", group: "Batter" }

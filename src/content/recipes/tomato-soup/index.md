@@ -30,13 +30,18 @@ ingredients:
   - { item: garlic powder, amount: "to taste" }
   - { item: oregano, amount: "to taste" }
   - { item: basil, amount: "to taste" }
-  - { item: olive oil, amount: "a drizzle" }
-  - { item: white sugar, amount: "a pinch" }
+  - { item: olive oil, amount: "1 tbsp" }
+  - { item: white sugar, amount: "1/8 tsp" }
 ---
 
 ## Method
 
-1. Dice the onion, garlic, tomatoes and bell peppers, and toss with olive oil and the spices.
-2. Roast at 375°F (190°C) for 45 minutes.
-3. Put the roasted vegetables in a pot with the water and chicken broth.
-4. Blend until smooth, then pour back into the pot and stir in the heavy cream.
+1. Dice the onion, garlic, tomatoes and bell peppers, and toss with olive oil and the spices on a baking sheet, spreading them in a single layer.
+2. Roast at 375°F (190°C) for 45 minutes, until the vegetables are soft and lightly charred at the edges.
+3. Put the roasted vegetables in a pot with the water and chicken broth. Bring to a simmer for a few minutes to let the flavors come together.
+4. Blend until smooth — if using a regular blender, work in batches and vent the lid, since hot liquid expands.
+5. Pour back into the pot, stir in the heavy cream, and warm gently over low heat (don't let it boil once the cream is in, or it can curdle).
+
+## Notes
+
+- A swirl of extra cream and a few basil leaves on top make a nice finishing touch.

@@ -19,7 +19,7 @@ ingredients:
   - { item: all-purpose flour, amount: "1 1/2 cups" }
   - { item: baking powder, amount: "3 1/2 tsp" }
   - { item: white sugar, amount: "1 tbsp" }
-  - { item: salt, amount: "a little bit" }
+  - { item: salt, amount: "1/8 tsp" }
   - { item: milk, amount: "1 cup, preferred" }
   - { item: water, amount: "1/4 cup" }
   - { item: butter, amount: "3 tbsp melted" }

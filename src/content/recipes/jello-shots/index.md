@@ -25,13 +25,13 @@ ingredients:
 ## Method
 
 1. Boil the water.
-2. Pour the jello into a bowl.
-3. Pour in the cold water, boiling water and vodka.
-4. Whisk until the jello is fully dissolved.
-5. Pour into a squeeze bottle, filling cups to about 3/4 full.
-6. Chill overnight.
-7. Enjoy responsibly!
+2. Pour the jello powder into a bowl and add the boiling water. Whisk until fully dissolved — this is the step that actually sets the gelatin, so make sure none of the powder is still grainy.
+3. Stir in the cold water and vodka. Adding the vodka once the mixture has cooled a bit (rather than straight into the boiling water) keeps more of the alcohol in the shots.
+4. Pour into a squeeze bottle, filling cups to about 3/4 full.
+5. Chill overnight, until fully set.
+6. Enjoy responsibly!
 
 ## Notes
 
 - Tito's is the preferred vodka here.
+- A squeeze bottle makes filling a big batch of cups much faster and less messy than pouring straight from the bowl.

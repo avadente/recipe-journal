@@ -17,7 +17,7 @@ photo: ./photo.jpg
 photoAlt: "A watercolor illustration of fresh handmade pasta on a fork"
 ingredients:
   - { item: eggs, amount: "3 warmed-to-room temperature" }
-  - { item: olive oil, amount: "a drizzle" }
+  - { item: olive oil, amount: "1 tbsp" }
   - { item: all-purpose flour, amount: "2 1/2 cups" }
 ---
 

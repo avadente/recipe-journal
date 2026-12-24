@@ -10,6 +10,7 @@ difficulty: medium
 prepMinutes: 40
 cookMinutes: 40
 servings: 8 slices
+cuisine: French-inspired
 diet: [vegetarian]
 tags: [dessert, pastry]
 photo: ./photo.jpg

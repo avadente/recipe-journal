@@ -24,8 +24,8 @@ ingredients:
   - { item: brown sugar, amount: "1 cup" }
   - { item: eggs, amount: "2" }
   - { item: vanilla extract, amount: "2 tsp" }
-  - { item: honey, amount: "a little bit" }
-  - { item: salt, amount: "a little bit" }
+  - { item: honey, amount: "1 tsp" }
+  - { item: salt, amount: "1/4 tsp" }
   - { item: semi-sweet chocolate chips, amount: "to preference" }
 ---
 

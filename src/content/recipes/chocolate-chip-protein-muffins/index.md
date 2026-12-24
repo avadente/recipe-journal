@@ -26,7 +26,7 @@ ingredients:
   - { item: vanilla greek yogurt, amount: "2/3 cup" }
   - { item: coconut oil, amount: "1/2 cup" }
   - { item: vanilla extract, amount: "2 tsp" }
-  - { item: dark chocolate chips, amount: "to taste" }
+  - { item: dark chocolate chips, amount: "1/2 cup" }
 ---
 
 ## Method
