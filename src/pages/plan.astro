@@ -31,14 +31,16 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
                 <h3 class="cap">{day}</h3>
                 <ul class="plain-list day-recipes" data-day-list={day} />
                 <div class="day-add">
-                  <input
-                    type="text"
-                    class="day-select"
-                    data-day-select={day}
-                    list="recipe-options"
-                    placeholder="Search recipes…"
-                    autocomplete="off"
-                  />
+                  <div class="autocomplete">
+                    <input
+                      type="text"
+                      class="day-select"
+                      data-day-select={day}
+                      placeholder="Search recipes…"
+                      autocomplete="off"
+                    />
+                    <ul class="suggestions" data-day-suggestions={day} hidden />
+                  </div>
                   <button type="button" class="btn-ghost add-day-btn" data-day-add={day}>
                     Add
                   </button>
@@ -55,14 +57,10 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
           <button type="button" class="link-btn" id="clear-plan-btn">Clear week</button>
         </div>
         <p class="muted" id="list-empty">Add recipes to your week above to build a shopping list.</p>
-        <ul class="plain-list shopping-list" id="shopping-list" />
+        <div class="shopping-list" id="shopping-list" />
       </section>
     </div>
   </div>
-
-  <datalist id="recipe-options">
-    {recipeIndex.map((r) => <option value={r.title} />)}
-  </datalist>
 </Base>
 
 <script type="application/json" id="recipe-ingredient-index" set:html={JSON.stringify(recipeIndex)} />
@@ -76,8 +74,22 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
   .day-recipes { min-height: 1.5rem; margin-bottom: 0.5rem; }
   :global(.day-recipes li) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.3rem 0; }
   .day-add { display: flex; flex-direction: column; gap: 0.4rem; }
+  .autocomplete { position: relative; }
   .day-select { width: 100%; }
   .add-day-btn { width: 100%; }
+  /* :global() required: suggestion <li>s are created via document.createElement
+     in the client script, so they never receive Astro's scoping attribute. */
+  .suggestions {
+    position: absolute; top: calc(100% + 0.3rem); left: 0; right: 0; z-index: 20;
+    margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
+  }
+  .suggestions[hidden] { display: none; }
+  :global(.suggestions li) { padding: 0.6rem 0.8rem; cursor: pointer; }
+  :global(.suggestions li:hover) { background: var(--bg); }
+  .shopping-category { margin: 1.5rem 0 0.5rem; font-size: 1rem; }
+  .shopping-category:first-child { margin-top: 0; }
+  :global(.shopping-list ul) { list-style: none; margin: 0; padding: 0; }
   :global(.shopping-list li) { padding: 0.5rem 0; border-bottom: 1px dashed var(--border); }
   :global(.shopping-list label) { display: flex; gap: 0.6rem; align-items: baseline; cursor: pointer; }
   :global(.shopping-list input[type='checkbox']) { width: 1.15em; height: 1.15em; accent-color: var(--accent); flex-shrink: 0; }
@@ -86,6 +98,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
 
 <script>
   import { supabase } from '../lib/supabase-client';
+  import { groceryCategory, GROCERY_CATEGORIES } from '../lib/grocery';
 
   type Ingredient = { item: string; amount?: string; optional: boolean };
   type RecipeEntry = { id: string; title: string; ingredients: Ingredient[] };
@@ -138,8 +151,10 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
     }
   }
 
+  type ShoppingGroup = { display: string; entries: { amount?: string; optional: boolean; title: string }[] };
+
   function renderShoppingList() {
-    const groups = new Map<string, { display: string; entries: { amount?: string; optional: boolean; title: string }[] }>();
+    const groups = new Map<string, ShoppingGroup>();
     for (const row of plan) {
       const recipe = recipeById.get(row.recipe_id);
       if (!recipe) continue;
@@ -149,30 +164,50 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
         groups.get(key)!.entries.push({ amount: ing.amount, optional: ing.optional, title: recipe.title });
       }
     }
-    const sorted = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0]));
-    listEmpty.hidden = sorted.length > 0;
+
+    const byCategory = new Map<string, [string, ShoppingGroup][]>();
+    for (const entry of groups) {
+      const category = groceryCategory(entry[1].display);
+      if (!byCategory.has(category)) byCategory.set(category, []);
+      byCategory.get(category)!.push(entry);
+    }
+    for (const list of byCategory.values()) list.sort((a, b) => a[0].localeCompare(b[0]));
+
+    listEmpty.hidden = groups.size > 0;
     const checked = getCheckedSet();
     shoppingList.replaceChildren();
-    for (const [key, group] of sorted) {
-      const li = document.createElement('li');
-      const label = document.createElement('label');
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.checked = checked.has(key);
-      checkbox.addEventListener('change', () => {
-        const set = getCheckedSet();
-        if (checkbox.checked) set.add(key);
-        else set.delete(key);
-        saveCheckedSet(set);
-      });
-      const span = document.createElement('span');
-      const detail = group.entries
-        .map((e) => `${e.amount ? e.amount + ' ' : ''}(${e.title})${e.optional ? ' — optional' : ''}`)
-        .join(', ');
-      span.textContent = `${group.display} — ${detail}`;
-      label.append(checkbox, span);
-      li.append(label);
-      shoppingList.append(li);
+    for (const category of GROCERY_CATEGORIES) {
+      const items = byCategory.get(category);
+      if (!items || items.length === 0) continue;
+
+      const heading = document.createElement('h3');
+      heading.className = 'shopping-category';
+      heading.textContent = category;
+      shoppingList.append(heading);
+
+      const ul = document.createElement('ul');
+      for (const [key, group] of items) {
+        const li = document.createElement('li');
+        const label = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = checked.has(key);
+        checkbox.addEventListener('change', () => {
+          const set = getCheckedSet();
+          if (checkbox.checked) set.add(key);
+          else set.delete(key);
+          saveCheckedSet(set);
+        });
+        const span = document.createElement('span');
+        const detail = group.entries
+          .map((e) => `${e.amount ? e.amount + ' ' : ''}(${e.title})${e.optional ? ' — optional' : ''}`)
+          .join(', ');
+        span.textContent = `${group.display} — ${detail}`;
+        label.append(checkbox, span);
+        li.append(label);
+        ul.append(li);
+      }
+      shoppingList.append(ul);
     }
   }
 
@@ -205,6 +240,42 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
   for (const day of DAYS) {
     const addBtn = document.querySelector<HTMLButtonElement>(`.add-day-btn[data-day-add="${day}"]`)!;
     const input = document.querySelector<HTMLInputElement>(`.day-select[data-day-select="${day}"]`)!;
+    const suggestionsList = document.querySelector<HTMLUListElement>(`.suggestions[data-day-suggestions="${day}"]`)!;
+
+    const pickRecipe = (recipeId: string) => {
+      addToPlan(recipeId, day);
+      input.value = '';
+      suggestionsList.hidden = true;
+      suggestionsList.replaceChildren();
+    };
+
+    const showSuggestions = () => {
+      const query = input.value.trim().toLowerCase();
+      if (!query) {
+        suggestionsList.hidden = true;
+        suggestionsList.replaceChildren();
+        return;
+      }
+      const matches = recipeIndex.filter((r) => r.title.toLowerCase().includes(query)).slice(0, 8);
+      if (matches.length === 0) {
+        suggestionsList.hidden = true;
+        suggestionsList.replaceChildren();
+        return;
+      }
+      suggestionsList.replaceChildren(
+        ...matches.map((r) => {
+          const li = document.createElement('li');
+          li.textContent = r.title;
+          // click (not mousedown) so the input's blur-driven hide below has
+          // already had a chance to run; the setTimeout on blur keeps the
+          // list around long enough for this click to land first.
+          li.addEventListener('click', () => pickRecipe(r.id));
+          return li;
+        }),
+      );
+      suggestionsList.hidden = false;
+    };
+
     const addFromInput = () => {
       const typed = input.value.trim();
       if (!typed) return;
@@ -213,16 +284,26 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
         alert(`No recipe matches "${typed}" — pick one from the list.`);
         return;
       }
-      addToPlan(recipe.id, day);
-      input.value = '';
+      pickRecipe(recipe.id);
     };
-    addBtn.addEventListener('click', addFromInput);
+
+    input.addEventListener('input', showSuggestions);
+    input.addEventListener('focus', showSuggestions);
+    input.addEventListener('blur', () => {
+      // Delay so a suggestion's click event still fires before the list disappears.
+      setTimeout(() => {
+        suggestionsList.hidden = true;
+      }, 200);
+    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
         addFromInput();
+      } else if (e.key === 'Escape') {
+        suggestionsList.hidden = true;
       }
     });
+    addBtn.addEventListener('click', addFromInput);
   }
 
   clearBtn.addEventListener('click', async () => {
