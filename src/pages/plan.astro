@@ -22,7 +22,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
     </div>
 
     <div id="plan-signed-in" hidden>
-      <section>
+      <section class="no-print">
         <h2>This week</h2>
         <div class="day-grid">
           {
@@ -54,7 +54,7 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
       <section>
         <div class="section-head">
           <h2>Shopping list</h2>
-          <button type="button" class="link-btn" id="clear-plan-btn">Clear week</button>
+          <button type="button" class="link-btn no-print" id="clear-plan-btn">Clear week</button>
         </div>
         <p class="muted" id="list-empty">Add recipes to your week above to build a shopping list.</p>
         <div class="shopping-list" id="shopping-list" />
@@ -84,7 +84,6 @@ const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'
     margin: 0; padding: 0; list-style: none; max-height: 220px; overflow-y: auto;
     background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
   }
-  .suggestions[hidden] { display: none; }
   :global(.suggestions li) { padding: 0.6rem 0.8rem; cursor: pointer; }
   :global(.suggestions li:hover) { background: var(--bg); }
   /* :global() required: these headings are created via document.createElement

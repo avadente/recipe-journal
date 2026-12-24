@@ -8,7 +8,13 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://recipe-journal-lemon.vercel.app',
   adapter: vercel(),
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      // Internal moderation tool — gated server-side, but no reason to invite
+      // search engines to it.
+      filter: (page) => !page.includes('/admin/'),
+    }),
+  ],
   vite: {
     server: {
       // The project lives on the Windows drive (/mnt/c) but runs in WSL, where file-change

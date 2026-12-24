@@ -29,6 +29,10 @@ const { recipeId } = Astro.props;
   .favorite-btn:hover { border-color: var(--accent); }
   .favorite-icon { font-size: 1.2rem; }
   .favorite-btn[aria-pressed='true'] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  /* Reasserted because .favorite-btn sets its own `display`, which otherwise
+     beats the browser's default `[hidden] { display: none }` rule (author
+     styles always win over user-agent styles). */
+  .favorite-btn[hidden] { display: none; }
 </style>
 
 <script>

@@ -13,6 +13,9 @@ const SITE_NAME = 'Recipe Journal';
 const { title, description = 'Cooking and baking recipes, and the story of learning to make them.', image } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_NAME}` : SITE_NAME;
 const path = Astro.url.pathname;
+// Internal moderation tool — excluded from the sitemap already; this keeps it
+// out of search results even if a crawler finds the URL some other way.
+const noindex = path.startsWith('/admin/');
 const imageUrl = image ? new URL(image, Astro.site) : undefined;
 ---
 
@@ -32,6 +35,7 @@ const imageUrl = image ? new URL(image, Astro.site) : undefined;
     <meta name="apple-mobile-web-app-title" content={SITE_NAME} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />

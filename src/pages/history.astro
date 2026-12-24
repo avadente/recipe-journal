@@ -22,6 +22,10 @@ const recipeIndex = recipes.map((r) => ({ id: r.id, title: r.data.title }));
 
 <style>
   .history-list { list-style: none; padding: 0; display: grid; gap: 1rem; }
+  /* Reasserted because .history-list sets its own `display`, which otherwise
+     beats the browser's default `[hidden] { display: none }` rule (author
+     styles always win over user-agent styles). */
+  .history-list[hidden] { display: none; }
   /* :global() required on all of these: the <li class="history-item"> and its
      contents are built via innerHTML in the client script, so they never
      receive Astro's scoping attribute — a plain scoped selector silently
